@@ -11,6 +11,8 @@
     }
     const ID_OK = /^[A-Za-z0-9_.:@+-]{1,120}$/;
     const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
+    // Ẩn cột Tổng ca / Giờ chuẩn / Tổng OT trong bảng tổng hợp theo xe
+    document.head.insertAdjacentHTML('beforeend', '<style>#summaryTableBody td:nth-child(n+3), table:has(#summaryTableBody) th:nth-child(n+3){display:none}</style>');
     openShiftModal = function () {};
     openEquipmentModal = function () {};
     saveAllData = function () {};
