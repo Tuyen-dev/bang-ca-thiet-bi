@@ -13,6 +13,26 @@
     const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
     // Ẩn cột Tổng ca / Giờ chuẩn / Tổng OT trong bảng tổng hợp theo xe
     document.head.insertAdjacentHTML('beforeend', '<style>#summaryTableBody td:nth-child(n+3), table:has(#summaryTableBody) th:nth-child(n+3){display:none}</style>');
+    // Đưa bảng lịch xe (kèm chú thích) lên đầu trang, ngay dưới thanh tiêu đề
+    (function moveScheduleToTop() {
+      const main = document.querySelector('main');
+      const matrix = document.getElementById('matrixHeader').closest('section');
+      const legend = matrix.previousElementSibling && matrix.previousElementSibling.tagName === 'SECTION' ? matrix.previousElementSibling : null;
+      main.prepend(matrix);
+      if (legend) matrix.after(legend);
+    })();
+    // Mở đúng tháng hiện tại
+    { const n = new Date(); state.year = n.getFullYear(); state.month = n.getMonth() + 1; }
+    // Cuộn ngang tới cột HÔM NAY (chỉ lần đầu mở trang)
+    let scrolledToToday = false;
+    function scrollToToday() {
+      const th = [...document.querySelectorAll('#matrixHeader th')].find(t => t.textContent.includes('HÔM NAY'));
+      if (!th) return;
+      const box = th.closest('.overflow-x-auto');
+      const sticky = document.querySelector('#matrixHeader th.sticky-col');
+      box.scrollLeft = th.offsetLeft - (sticky ? sticky.offsetWidth : 0);
+      scrolledToToday = true;
+    }
     openShiftModal = function () {};
     openEquipmentModal = function () {};
     saveAllData = function () {};
@@ -52,6 +72,7 @@
           if (DATE_OK.test(d || '') && ID_OK.test(id || '')) state.shifts[k] = normalizeShift(clean(v));
         });
         renderAll();
+        if (!scrolledToToday) requestAnimationFrame(scrollToToday);
         const t = new Date(j.updatedAt);
         setStatus('ok', 'Chỉ xem • cập nhật ' + t.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }));
       } catch (e) {
