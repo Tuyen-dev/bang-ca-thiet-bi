@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Thư viện đăng nhập Microsoft (MSAL) -->
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              600: '#243b53',
+              700: '#102a43',
+              800: '#0b1e30',
+              900: '#061523',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+    }
+    .sticky-header th {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .sticky-header th.sticky-col {
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER CHÍNH -->
+  <header class="bg-navy-700 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M6 21V5l12 4v4M6 9h12M18 13v3a2 2 0 11-4 0v-1" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị
+          </h1>
+          <p class="text-xs text-slate-300">
+            Xe/Biển số/Tài xế • Phân ca Sáng/Chiều & Người yêu cầu • Ca chuẩn 8.0h & OT
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnAddEquipment" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Thêm xe / Thiết bị
+        </button>
+        <button id="btnExportCsv" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          Xuất CSV (Excel)
+        </button>
+        <button id="btnResetDemo" type="button" title="Khôi phục dữ liệu mẫu"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-navy-600 hover:bg-slate-600 border border-slate-500/40 text-slate-100 text-xs sm:text-sm font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 1018.36 5.64L20 7" />
+          </svg>
+          Dữ liệu mẫu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- THANH ONEDRIVE: LƯU TRỮ & CHIA SẺ -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-start gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
+            <p id="cloudStatusText" class="text-sm font-semibold text-slate-800 truncate">Chưa kết nối OneDrive</p>
+          </div>
+          <p id="cloudFileInfo" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnCloudSignIn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          ☁️ Kết nối OneDrive
+        </button>
+        <button id="btnCloudShare" type="button"
+          class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-xs sm:text-sm font-semibold transition">
+          👥 Chia sẻ
+        </button>
+        <button id="btnCloudSync" type="button" title="Tải dữ liệu mới nhất"
+          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          🔄 Đồng bộ
+        </button>
+        <button id="btnCloudMine" type="button" title="Mở file dữ liệu trên OneDrive của chính bạn"
+          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          📁 File của tôi
+        </button>
+        <button id="btnCloudSignOut" type="button"
+          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          Đăng xuất
+        </button>
+        <button id="btnCloudSettings" type="button" title="Cài đặt / Mở link được chia sẻ"
+          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          ⚙️
+        </button>
+      </div>
+    </section>
+
+
+    <!-- THANH ĐIỀU HƯỚNG THÁNG & BỘ LỌC -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Chuyển đổi tháng -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPrevMonth" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition flex items-center gap-1">
+            ◀ <span class="hidden sm:inline">Tháng trước</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 bg-navy-50 border border-navy-100 rounded-xl px-2 py-1">
+            <select id="selectMonth" class="bg-transparent text-navy-700 font-bold text-sm focus:outline-none py-1 px-1 cursor-pointer"></select>
+            <span class="text-slate-400 font-semibold">/</span>
+            <select id="selectYear" class="bg-transparent text-navy-700 font-bold text-sm focus:outline-none py-1 px-1 cursor-pointer"></select>
+          </div>
+
+          <button id="btnNextMonth" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition flex items-center gap-1">
+            <span class="hidden sm:inline">Tháng sau</span> ▶
+          </button>
+
+          <button id="btnToday" type="button"
+            class="px-3 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-sm font-semibold transition">
+            Tháng hiện tại
+          </button>
+        </div>
+
+        <button id="btnClearFilters" type="button"
+          class="self-start lg:self-auto text-xs font-semibold text-slate-500 hover:text-navy-700 underline transition">
+          Xóa tất cả bộ lọc
+        </button>
+      </div>
+
+      <!-- Hàng bộ lọc chi tiết -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100">
+        <div>
+          <label for="filterSearch" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+            Tìm (Xe / Biển số / Tài xế / SĐT / Người YC)
+          </label>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input id="filterSearch" type="text" placeholder="VD: 15T, 72C, An, Anh Tuấn..."
+              class="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="filterProject" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Dự án (Project)</label>
+          <select id="filterProject"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-navy-600 focus:outline-none">
+            <option value="all">Tất cả dự án</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterLocation" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Vị trí (Location)</label>
+          <select id="filterLocation"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-navy-600 focus:outline-none">
+            <option value="all">Tất cả vị trí</option>
+          </select>
+        </div>
+
+        <div class="flex items-end">
+          <label class="w-full flex items-center gap-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-orange-50/60 px-3 py-2 cursor-pointer transition">
+            <input id="filterOnlyOt" type="checkbox" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500" />
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">Chỉ hiện ngày có OT (&gt;0h)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- HÀNG THẺ KPI TỔNG HỢP THÁNG -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Tổng số thiết bị</span>
+          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">XE</span>
+        </div>
+        <div id="kpiTotalEquipments" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy-700">0</div>
+        <p class="text-xs text-slate-500 mt-0.5">Xe / thiết bị đang quản lý</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Tổng ca làm việc</span>
+          <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">CA</span>
+        </div>
+        <div id="kpiTotalShifts" class="mt-2 text-2xl sm:text-3xl font-extrabold text-navy-700">0</div>
+        <p id="kpiMonthLabel1" class="text-xs text-slate-500 mt-0.5">Tháng 12 / 2026</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Tổng giờ chuẩn (8h)</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">8h</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span id="kpiStandardHours" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</span>
+          <span class="text-sm font-semibold text-slate-500">giờ</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Tối đa 8.0h / ca</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-orange-200 shadow-sm bg-gradient-to-br from-white to-orange-50/50">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-orange-700 uppercase">Tổng giờ tăng ca (OT)</span>
+          <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">OT</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span id="kpiOtHours" class="text-2xl sm:text-3xl font-extrabold text-orange-600">0</span>
+          <span class="text-sm font-semibold text-orange-500">giờ</span>
+        </div>
+        <p class="text-xs text-orange-600/80 mt-0.5">Phần vượt quá 8.0h / ca</p>
+      </div>
+    </section>
+
+    <!-- BẢNG TÓM TẮT: THEO THIẾT BỊ & PHÂN BỔ THEO DỰ ÁN -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Bảng theo Thiết bị -->
+      <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+          <h2 class="text-sm font-bold text-navy-700 uppercase tracking-wide">
+            Tổng hợp theo từng thiết bị
+          </h2>
+          <span id="summaryMonthBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-navy-100 text-navy-700">
+            Tháng 12 / 2026
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">Thiết bị / Biển số</th>
+                <th class="px-3 py-2.5 font-semibold">Tài xế / SĐT</th>
+                <th class="px-2.5 py-2.5 font-semibold text-center">Tổng ca</th>
+                <th class="px-2.5 py-2.5 font-semibold text-right">Giờ chuẩn</th>
+                <th class="px-3 py-2.5 font-semibold text-right text-orange-600">Tổng OT</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bảng phân bổ theo Dự án -->
+      <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+          <h2 class="text-sm font-bold text-navy-700 uppercase tracking-wide">
+            Phân bổ theo Dự án
+          </h2>
+          <span class="text-[11px] font-semibold text-slate-500">AGP • MEIR • C2 • T2510 • SS</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">Dự án</th>
+                <th class="px-2.5 py-2.5 font-semibold text-center">Lượt buổi</th>
+                <th class="px-2.5 py-2.5 font-semibold text-right text-orange-600">Giờ OT</th>
+                <th class="px-4 py-2.5 font-semibold text-right text-navy-700">Tổng giờ</th>
+              </tr>
+            </thead>
+            <tbody id="projectSummaryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHÚ THÍCH TRẠNG THÁI -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-semibold text-slate-700">Chú thích:</span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Làm việc
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Bảo trì
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-sm bg-slate-400 inline-block"></span> Nghỉ
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">S:</span> Buổi Sáng
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">C:</span> Buổi Chiều
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-orange-500 text-white font-bold text-[10px]">+OT</span> Tăng ca
+        </span>
+      </div>
+      <span class="text-slate-500 italic">* Nhấn vào ô để đăng ký/sửa ca • Rê chuột để xem chi tiết Sáng/Chiều & Người yêu cầu</span>
+    </div>
+
+    <!-- BẢNG MA TRẬN LỊCH CA LÀM VIỆC THEO THÁNG -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto max-h-[65vh]">
+        <table class="w-full border-collapse text-sm">
+          <thead id="matrixHeader" class="sticky-header bg-navy-700 text-white"></thead>
+          <tbody id="matrixBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BẢNG MỚI: TỔNG HỢP CHI TIẾT THEO SÁNG / CHIỀU (KHU VỰC & NGƯỜI YÊU CẦU) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/80">
+        <div>
+          <h2 class="text-sm font-bold text-navy-700 uppercase tracking-wide">
+            Tổng hợp chi tiết theo Sáng / Chiều (Khu vực & Người yêu cầu)
+          </h2>
+          <p class="text-xs text-slate-500">Hiển thị toàn bộ các ca làm việc trong tháng theo bộ lọc hiện tại</p>
+        </div>
+        <span id="amPmCountBadge" class="self-start sm:self-auto text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          0 ca
+        </span>
+      </div>
+      <div class="overflow-x-auto max-h-[420px]">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <thead class="bg-navy-700 text-white text-[11px] uppercase sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Ngày</th>
+              <th class="px-3 py-2.5 font-semibold min-w-[180px]">Thiết bị (Biển số / Tài xế)</th>
+              <th class="px-3 py-2.5 font-semibold min-w-[210px] bg-sky-900/60">Buổi Sáng (Dự án • Vị trí • Người YC)</th>
+              <th class="px-3 py-2.5 font-semibold min-w-[210px] bg-indigo-900/60">Buổi Chiều (Dự án • Vị trí • Người YC)</th>
+              <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Giờ chuẩn / OT</th>
+              <th class="px-3 py-2.5 font-semibold min-w-[160px]">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="amPmSummaryBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="footerStorageNote" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-500">
+    Dữ liệu lưu tự động trên trình duyệt (localStorage) • Xuất CSV chuẩn UTF-8 mở trực tiếp bằng Excel.
+  </footer>
+
+  <!-- MODAL 1: QUẢN LÝ XE / THIẾT BỊ (THÊM / SỬA) -->
+  <div id="equipmentModal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy-700 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="eqModalTitle" class="text-base font-bold leading-tight">Thêm xe / Thiết bị mới</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Khai báo loại xe, biển số và thông tin tài xế</p>
+        </div>
+        <button id="btnCloseEqModal" type="button" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-white transition">✕</button>
+      </div>
+
+      <form id="equipmentForm" class="p-5 space-y-4">
+        <div>
+          <label for="eqName" class="block text-xs font-bold text-slate-600 uppercase mb-1">
+            Loại xe / Thiết bị <span class="text-red-500">*</span>
+          </label>
+          <input id="eqName" type="text" list="eqTypeSuggestions" required placeholder="VD: Cẩu thùng 15T, Xe nâng 3T..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+          <datalist id="eqTypeSuggestions">
+            <option value="Cẩu thùng 15T"></option>
+            <option value="Mobile Crane 45T"></option>
+            <option value="Crane 120T"></option>
+            <option value="Trailer"></option>
+            <option value="Xe nâng"></option>
+            <option value="Xe tải cẩu"></option>
+            <option value="Xe đầu kéo"></option>
+            <option value="Cẩu bánh xích 80T"></option>
+          </datalist>
+        </div>
+
+        <div>
+          <label for="eqPlate" class="block text-xs font-bold text-slate-600 uppercase mb-1">Biển số</label>
+          <input id="eqPlate" type="text" placeholder="VD: 72C-123.45"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-800 focus:ring-2 focus:ring-navy-600 focus:outline-none uppercase" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="eqDriver" class="block text-xs font-bold text-slate-600 uppercase mb-1">Tên tài xế</label>
+            <input id="eqDriver" type="text" placeholder="VD: Nguyễn Văn An"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="eqPhone" class="block text-xs font-bold text-slate-600 uppercase mb-1">SĐT liên hệ</label>
+            <input id="eqPhone" type="tel" placeholder="VD: 0901234567"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono text-slate-800 focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+          <button id="btnDeleteEqInModal" type="button"
+            class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-sm font-semibold transition hidden">
+            Xóa xe
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btnCancelEqModal" type="button"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+              Hủy
+            </button>
+            <button type="submit"
+              class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-sm transition">
+              Lưu thiết bị
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ĐĂNG KÝ / CẬP NHẬT CA LÀM VIỆC (HỖ TRỢ TÁCH SÁNG / CHIỀU & NGƯỜI YÊU CẦU) -->
+  <div id="shiftModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-slate-200">
+      <!-- Header Modal -->
+      <div class="sticky top-0 bg-navy-700 text-white px-5 py-4 flex items-center justify-between rounded-t-2xl z-10">
+        <div>
+          <h3 class="text-base font-bold leading-tight">Đăng ký / Cập nhật Ca làm việc</h3>
+          <p id="modalSubtitle" class="text-xs text-amber-300 font-semibold mt-0.5">Thiết bị • Ngày</p>
+          <p id="modalDriverInfo" class="text-[11px] text-slate-300 mt-0.5">Biển số • Tài xế • SĐT</p>
+        </div>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-white transition">✕</button>
+      </div>
+
+      <!-- Form -->
+      <form id="shiftForm" class="p-5 space-y-4">
+        <!-- Trạng thái & Chế độ phân ca -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fStatus" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Trạng thái ca</label>
+            <select id="fStatus"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-navy-600 focus:outline-none bg-slate-50">
+              <option value="active">Làm việc</option>
+              <option value="off">Nghỉ</option>
+              <option value="maintenance">Bảo trì</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col justify-end">
+            <label class="text-xs font-bold text-slate-600 uppercase mb-1.5">Chế độ khu vực trong ngày</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <label class="cursor-pointer">
+                <input type="radio" name="splitMode" value="same" class="peer sr-only" checked />
+                <span class="block text-center text-xs font-bold py-2 rounded-lg text-slate-600 peer-checked:bg-navy-700 peer-checked:text-white transition">
+                  Cùng 1 khu vực
+                </span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="splitMode" value="split" class="peer sr-only" />
+                <span class="block text-center text-xs font-bold py-2 rounded-lg text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white transition">
+                  Tách Sáng / Chiều
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khối BUỔI SÁNG (hoặc Cả ngày) -->
+        <div id="morningBlock" class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="morningBlockTitle" class="text-xs font-extrabold text-sky-900 uppercase tracking-wide">
+              ☀️ Khu vực & Người yêu cầu (Cả ngày)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fAmProject" class="block text-xs font-bold text-slate-700 uppercase mb-1">Dự án (Project)</label>
+              <select id="fAmProject"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <option value="">-- Chọn dự án --</option>
+                <option value="AGP">AGP</option>
+                <option value="MEIR">MEIR</option>
+                <option value="C2">C2</option>
+                <option value="T2510">T2510</option>
+                <option value="SS">SS</option>
+              </select>
+            </div>
+            <div>
+              <label for="fAmLocation" class="block text-xs font-bold text-slate-700 uppercase mb-1">Vị trí (Location)</label>
+              <select id="fAmLocation"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <option value="">-- Chọn vị trí --</option>
+                <option value="Brownfield">Brownfield</option>
+                <option value="Revamp">Revamp</option>
+                <option value="Laydown">Laydown</option>
+                <option value="Other location">Other location</option>
+              </select>
+            </div>
+            <div id="amOtherLocationWrap" class="sm:col-span-2 hidden">
+              <label for="fAmOtherLocation" class="block text-xs font-bold text-sky-800 uppercase mb-1">
+                Tên vị trí cụ thể <span class="text-red-500">*</span>
+              </label>
+              <input id="fAmOtherLocation" type="text" placeholder="VD: Bãi chế tạo số 3, Cầu cảng số 2..."
+                class="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="fAmRequester" class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                Người yêu cầu (Requester)
+              </label>
+              <input id="fAmRequester" type="text" list="requesterSuggestions" placeholder="VD: Anh Tuấn (Piping), Chị Lan (Civil)..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Khối BUỔI CHIỀU (chỉ hiện khi chọn Tách Sáng / Chiều) -->
+        <div id="afternoonBlock" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-900 uppercase tracking-wide">
+              🌤️ Buổi Chiều (PM)
+            </span>
+            <button id="btnCopyAmToPm" type="button" class="text-[11px] font-bold text-indigo-700 hover:underline">
+              Chép từ buổi Sáng
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fPmProject" class="block text-xs font-bold text-slate-700 uppercase mb-1">Dự án (Project)</label>
+              <select id="fPmProject"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="">-- Chọn dự án --</option>
+                <option value="AGP">AGP</option>
+                <option value="MEIR">MEIR</option>
+                <option value="C2">C2</option>
+                <option value="T2510">T2510</option>
+                <option value="SS">SS</option>
+              </select>
+            </div>
+            <div>
+              <label for="fPmLocation" class="block text-xs font-bold text-slate-700 uppercase mb-1">Vị trí (Location)</label>
+              <select id="fPmLocation"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="">-- Chọn vị trí --</option>
+                <option value="Brownfield">Brownfield</option>
+                <option value="Revamp">Revamp</option>
+                <option value="Laydown">Laydown</option>
+                <option value="Other location">Other location</option>
+              </select>
+            </div>
+            <div id="pmOtherLocationWrap" class="sm:col-span-2 hidden">
+              <label for="fPmOtherLocation" class="block text-xs font-bold text-indigo-800 uppercase mb-1">
+                Tên vị trí cụ thể <span class="text-red-500">*</span>
+              </label>
+              <input id="fPmOtherLocation" type="text" placeholder="VD: Bãi chế tạo số 3, Cầu cảng số 2..."
+                class="w-full rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="fPmRequester" class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                Người yêu cầu buổi Chiều
+              </label>
+              <input id="fPmRequester" type="text" list="requesterSuggestions" placeholder="VD: Anh Hùng (E&I), Anh Minh (Mechanical)..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <datalist id="requesterSuggestions">
+          <option value="Anh Tuấn (Piping)"></option>
+          <option value="Anh Hùng (E&I)"></option>
+          <option value="Anh Minh (Mechanical)"></option>
+          <option value="Chị Lan (Civil)"></option>
+          <option value="Anh Khoa (Logistics)"></option>
+        </datalist>
+
+        <!-- Khối thời gian & Tự động tính giờ -->
+        <div id="timeFieldsWrap" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fStartTime" class="block text-xs font-bold text-slate-600 uppercase mb-1">Giờ bắt đầu</label>
+              <input id="fStartTime" type="time" value="07:30"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="fEndTime" class="block text-xs font-bold text-slate-600 uppercase mb-1">Giờ kết thúc</label>
+              <input id="fEndTime" type="time" value="16:30"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="fLunchBreak" type="checkbox" checked class="w-4 h-4 rounded text-navy-700 focus:ring-navy-600" />
+            <span class="text-xs sm:text-sm font-medium text-slate-700">Tự động trừ giờ nghỉ trưa (1.0 giờ)</span>
+          </label>
+
+          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-200">
+            <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-center">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">Tổng giờ làm</div>
+              <div id="calcTotalHours" class="text-lg font-extrabold text-navy-700 mt-0.5">8h</div>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-emerald-200 text-center">
+              <div class="text-[11px] font-semibold text-emerald-700 uppercase">Giờ chuẩn (≤8h)</div>
+              <div id="calcStdHours" class="text-lg font-extrabold text-emerald-600 mt-0.5">8h</div>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-orange-200 text-center">
+              <label for="fManualOt" class="block text-[11px] font-semibold text-orange-700 uppercase">Giờ OT</label>
+              <input id="fManualOt" type="number" step="0.5" min="0" value="0"
+                class="w-full text-center text-lg font-extrabold text-orange-600 bg-transparent focus:outline-none focus:ring-1 focus:ring-orange-400 rounded" />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            * Tự động tách phần vượt quá 8.0h sang Giờ OT. Có thể chỉnh tay ô Giờ OT nếu cần.
+          </p>
+        </div>
+
+        <!-- Ghi chú công việc -->
+        <div>
+          <label for="fNote" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Ghi chú công việc</label>
+          <textarea id="fNote" rows="2" placeholder="VD: Cẩu lắp kết cấu thép, kiểm tra cáp trước khi nâng..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <button id="btnDeleteShift" type="button"
+            class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-sm font-semibold transition hidden">
+            Xóa ca
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btnCancelModal" type="button"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+              Hủy
+            </button>
+            <button type="submit"
+              class="px-5 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-sm font-bold shadow-sm transition">
+              Lưu ca
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: XÁC NHẬN XÓA -->
+  <div id="confirmModal" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+        <div>
+          <h4 class="text-base font-bold text-slate-900">Xác nhận</h4>
+          <p id="confirmMessage" class="text-sm text-slate-600 mt-1">Bạn có chắc chắn muốn xóa thiết bị này không?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btnConfirmCancel" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Hủy
+        </button>
+        <button id="btnConfirmOk" type="button"
+          class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CÀI ĐẶT ONEDRIVE / MỞ LINK CHIA SẺ -->
+  <div id="settingsModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden">
+      <div class="bg-navy-700 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">⚙️ Cài đặt OneDrive</h3>
+        <button type="button" data-close="settingsModal" class="text-slate-300 hover:text-white text-xl leading-none">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="cfgOpenLink" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mở dữ liệu được chia sẻ cho bạn</label>
+          <input id="cfgOpenLink" type="text" placeholder="Dán Link ứng dụng hoặc link chia sẻ OneDrive..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">Người tạo bảng bấm “Chia sẻ” sẽ có link này để gửi cho bạn.</p>
+        </div>
+        <div class="pt-3 border-t border-slate-100">
+          <label for="cfgClientId" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Client ID (Application ID) của app Microsoft</label>
+          <input id="cfgClientId" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Chỉ người quản trị cần làm 1 lần (đăng ký app miễn phí tại entra.microsoft.com, loại <b>Single-page application</b>).
+            Redirect URI cần khai báo: <code id="cfgRedirect" class="bg-slate-100 px-1 rounded break-all"></code>
+          </p>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" data-close="settingsModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Hủy</button>
+        <button id="btnSettingsSave" type="button" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-sm font-bold">Lưu / Mở</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHIA SẺ -->
+  <div id="shareModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden">
+      <div class="bg-navy-700 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">👥 Chia sẻ bảng ca làm việc</h3>
+          <p class="text-xs text-slate-300">Người được mời đăng nhập bằng tài khoản Microsoft của họ</p>
+        </div>
+        <button type="button" data-close="shareModal" class="text-slate-300 hover:text-white text-xl leading-none">×</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <div>
+          <label for="shareEmails" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Email người nhận (cách nhau bằng dấu phẩy)</label>
+          <textarea id="shareEmails" rows="2" placeholder="vd: an@congty.com, binh@outlook.com"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none"></textarea>
+          <div class="flex items-center gap-2 mt-2">
+            <select id="shareRole" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none">
+              <option value="write">Được sửa (nhập ca)</option>
+              <option value="read">Chỉ xem</option>
+            </select>
+            <button id="btnShareSend" type="button" class="flex-1 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold disabled:opacity-60">Gửi lời mời</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Microsoft sẽ gửi email mời kèm Link ứng dụng bên dưới.</p>
+        </div>
+        <div class="pt-3 border-t border-slate-100">
+          <label for="shareAppLink" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Link ứng dụng (gửi qua Zalo / email)</label>
+          <div class="flex gap-2">
+            <input id="shareAppLink" type="text" readonly class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono" />
+            <button id="btnCopyAppLink" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Copy</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Link chỉ mở được với người đã được mời ở trên.</p>
+        </div>
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-[11px] font-bold text-slate-500 uppercase mb-1">Đang có quyền truy cập</p>
+          <div id="sharePermList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[120] hidden bg-navy-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 border border-slate-600/50">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Đã lưu thành công</span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. CẤU HÌNH & HẰNG SỐ
+     *************************************************************************/
+    const STORAGE_KEY_EQ = 'equipment_fleet_list_v4';
+    const STORAGE_KEY_SHIFTS = 'equipment_shift_tracker_v4';
+
+    const DEFAULT_EQUIPMENTS = [
+      { id: 'crane_15t', name: 'Cẩu thùng 15T', plate: '72C-123.45', driver: 'Nguyễn Văn An', phone: '0901234567' },
+      { id: 'mobile_45t', name: 'Mobile Crane 45T', plate: '72H-045.88', driver: 'Trần Minh Bình', phone: '0912345678' },
+      { id: 'crane_120t', name: 'Crane 120T', plate: '51C-891.20', driver: 'Lê Hoàng Cường', phone: '0987654321' },
+      { id: 'trailer', name: 'Trailer', plate: '72R-012.34', driver: 'Phạm Quốc Dũng', phone: '0934567890' }
+    ];
+
+    const PROJECTS = ['AGP', 'MEIR', 'C2', 'T2510', 'SS'];
+    const PROJECT_COLORS = {
+      AGP: 'bg-blue-600 text-white',
+      MEIR: 'bg-indigo-600 text-white',
+      C2: 'bg-teal-600 text-white',
+      T2510: 'bg-amber-600 text-white',
+      SS: 'bg-rose-600 text-white'
+    };
+
+    const LOCATIONS = ['Brownfield', 'Revamp', 'Laydown', 'Other location'];
+    const LOCATION_SHORT = {
+      Brownfield: 'Brownfield',
+      Revamp: 'Revamp',
+      Laydown: 'Laydown',
+      'Other location': 'Other'
+    };
+
+    const STATUS_META = {
+      active: { label: 'Làm việc', cell: 'bg-emerald-50 border-emerald-300 text-emerald-900' },
+      maintenance: { label: 'Bảo trì', cell: 'bg-amber-50 border-amber-300 text-amber-900' },
+      off: { label: 'Nghỉ', cell: 'bg-slate-100 border-slate-300 text-slate-600' }
+    };
+
+    const DAY_NAMES = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const DOT_COLORS = ['bg-sky-500', 'bg-indigo-500', 'bg-purple-500', 'bg-teal-500', 'bg-amber-500', 'bg-rose-500', 'bg-cyan-500'];
+
+    let state = {
+      year: 2026,
+      month: 12,
+      filterSearch: '',
+      filterProject: 'all',
+      filterLocation: 'all',
+      filterOnlyOt: false,
+      equipments: [],
+      shifts: {}
+    };
+
+    let activeCell = { dateStr: '', equipmentId: '' };
+    let editingEqId = null;
+    let isManualOtEdited = false;
+    let confirmCallback = null;
+
+    /*************************************************************************
+     * 2. DỮ LIỆU MẪU & CHUẨN HÓA DỮ LIỆU SÁNG / CHIỀU
+     *************************************************************************/
+    function getSampleShifts() {
+      return {
+        '2026-12-01|crane_15t': {
+          status: 'active', isSplit: false,
+          am: { project: 'AGP', location: 'Brownfield', otherLocation: '', requester: 'Anh Tuấn (Piping)' },
+          pm: { project: 'AGP', location: 'Brownfield', otherLocation: '', requester: 'Anh Tuấn (Piping)' },
+          startTime: '07:30', endTime: '16:30', lunchBreak: true,
+          stdHours: 8, otHours: 0, totalHours: 8,
+          note: 'Cẩu vật tư ống DN150 tại khu A'
+        },
+        '2026-12-02|mobile_45t': {
+          status: 'active', isSplit: true,
+          am: { project: 'MEIR', location: 'Revamp', otherLocation: '', requester: 'Anh Minh (Mechanical)' },
+          pm: { project: 'AGP', location: 'Brownfield', otherLocation: '', requester: 'Anh Hùng (E&I)' },
+          startTime: '07:30', endTime: '19:00', lunchBreak: true,
+          stdHours: 8, otHours: 2.5, totalHours: 10.5,
+          note: 'Sáng lắp pipe rack, chiều hỗ trợ kéo cáp'
+        },
+        '2026-12-03|crane_120t': {
+          status: 'active', isSplit: false,
+          am: { project: 'C2', location: 'Laydown', otherLocation: '', requester: 'Anh Khoa (Logistics)' },
+          pm: { project: 'C2', location: 'Laydown', otherLocation: '', requester: 'Anh Khoa (Logistics)' },
+          startTime: '07:00', endTime: '18:00', lunchBreak: true,
+          stdHours: 8, otHours: 2, totalHours: 10,
+          note: 'Nâng hạ bồn áp lực'
+        },
+        '2026-12-03|trailer': {
+          status: 'active', isSplit: true,
+          am: { project: 'T2510', location: 'Other location', otherLocation: 'Cầu cảng số 2', requester: 'Chị Lan (Civil)' },
+          pm: { project: 'T2510', location: 'Laydown', otherLocation: '', requester: 'Anh Khoa (Logistics)' },
+          startTime: '07:30', endTime: '16:30', lunchBreak: true,
+          stdHours: 8, otHours: 0, totalHours: 8,
+          note: 'Sáng nhận hàng cảng, chiều về bãi Laydown'
+        },
+        '2026-12-08|crane_15t': {
+          status: 'maintenance', isSplit: false,
+          am: { project: 'SS', location: 'Laydown', otherLocation: '', requester: 'Bộ phận Bảo trì' },
+          pm: { project: 'SS', location: 'Laydown', otherLocation: '', requester: 'Bộ phận Bảo trì' },
+          startTime: '08:00', endTime: '12:00', lunchBreak: false,
+          stdHours: 0, otHours: 0, totalHours: 0,
+          note: 'Bảo dưỡng định kỳ hệ thống thủy lực'
+        },
+        '2026-12-10|crane_15t': {
+          status: 'active', isSplit: false,
+          am: { project: 'AGP', location: 'Revamp', otherLocation: '', requester: 'Anh Hùng (E&I)' },
+          pm: { project: 'AGP', location: 'Revamp', otherLocation: '', requester: 'Anh Hùng (E&I)' },
+          startTime: '07:30', endTime: '17:30', lunchBreak: true,
+          stdHours: 8, otHours: 1, totalHours: 9,
+          note: 'Bốc dỡ thiết bị điện'
+        },
+        '2026-12-18|crane_120t': {
+          status: 'active', isSplit: true,
+          am: { project: 'T2510', location: 'Brownfield', otherLocation: '', requester: 'Anh Tuấn (Piping)' },
+          pm: { project: 'MEIR', location: 'Revamp', otherLocation: '', requester: 'Anh Minh (Mechanical)' },
+          startTime: '07:00', endTime: '19:00', lunchBreak: true,
+          stdHours: 8, otHours: 3, totalHours: 11,
+          note: 'Cẩu module thiết bị chính'
+        },
+        '2026-12-18|crane_15t': {
+          status: 'active', isSplit: false,
+          am: { project: 'MEIR', location: 'Other location', otherLocation: 'Bãi chế tạo B2', requester: 'Chị Lan (Civil)' },
+          pm: { project: 'MEIR', location: 'Other location', otherLocation: 'Bãi chế tạo B2', requester: 'Chị Lan (Civil)' },
+          startTime: '07:30', endTime: '16:30', lunchBreak: true,
+          stdHours: 8, otHours: 0, totalHours: 8,
+          note: 'Phục vụ tổ hàn'
+        },
+        '2026-12-20|trailer': {
+          status: 'off', isSplit: false,
+          am: { project: '', location: '', otherLocation: '', requester: '' },
+          pm: { project: '', location: '', otherLocation: '', requester: '' },
+          startTime: '07:30', endTime: '16:30', lunchBreak: true,
+          stdHours: 0, otHours: 0, totalHours: 0,
+          note: 'Nghỉ Chủ nhật'
+        },
+        '2026-12-22|mobile_45t': {
+          status: 'active', isSplit: false,
+          am: { project: 'AGP', location: 'Revamp', otherLocation: '', requester: 'Anh Tuấn (Piping)' },
+          pm: { project: 'AGP', location: 'Revamp', otherLocation: '', requester: 'Anh Tuấn (Piping)' },
+          startTime: '07:30', endTime: '18:30', lunchBreak: true,
+          stdHours: 8, otHours: 2, totalHours: 10,
+          note: 'Dự kiến tăng ca 2h'
+        }
+      };
+    }
+
+    // Chuẩn hóa ca cũ (không có am/pm) sang cấu trúc am/pm mới
+    function normalizeShift(s) {
+      if (!s) return null;
+      if (s.am && s.pm) {
+        return {
+          ...s,
+          isSplit: !!s.isSplit,
+          am: {
+            project: s.am.project || '',
+            location: s.am.location || '',
+            otherLocation: s.am.otherLocation || '',
+            requester: s.am.requester || ''
+          },
+          pm: {
+            project: s.pm.project || '',
+            location: s.pm.location || '',
+            otherLocation: s.pm.otherLocation || '',
+            requester: s.pm.requester || ''
+          }
+        };
+      }
+      const base = {
+        project: s.project || '',
+        location: s.location || '',
+        otherLocation: s.otherLocation || '',
+        requester: s.requester || ''
+      };
+      return { ...s, isSplit: false, am: { ...base }, pm: { ...base } };
+    }
+
+    function loadData() {
+      try {
+        const rawEq = localStorage.getItem(STORAGE_KEY_EQ);
+        state.equipments = rawEq ? JSON.parse(rawEq) : DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
+        if (!Array.isArray(state.equipments) || state.equipments.length === 0) {
+          state.equipments = DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
+        }
+      } catch (e) {
+        state.equipments = DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
+      }
+
+      try {
+        const rawShifts = localStorage.getItem(STORAGE_KEY_SHIFTS);
+        const parsed = rawShifts ? JSON.parse(rawShifts) : getSampleShifts();
+        state.shifts = {};
+        Object.entries(parsed).forEach(([k, v]) => {
+          state.shifts[k] = normalizeShift(v);
+        });
+      } catch (e) {
+        state.shifts = getSampleShifts();
+      }
+      saveAllData();
+    }
+
+    function saveAllData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EQ, JSON.stringify(state.equipments));
+        localStorage.setItem(STORAGE_KEY_SHIFTS, JSON.stringify(state.shifts));
+      } catch (e) {
+        showToast('Không thể lưu dữ liệu vào trình duyệt!', '⚠️');
+      }
+    }
+
+    /*************************************************************************
+     * 3. HÀM TIỆN ÍCH
+     *************************************************************************/
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatDateKey(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
+    function getDaysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+    function formatHours(h) {
+      const num = Number(h) || 0;
+      return Number.isInteger(num) ? `${num}` : num.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function getSessionLocation(session, short = false) {
+      if (!session || !session.location) return '';
+      if (session.location === 'Other location') {
+        const custom = (session.otherLocation || '').trim();
+        if (short) return custom ? (custom.length > 9 ? custom.slice(0, 9) + '…' : custom) : 'Other';
+        return custom ? `Other: ${custom}` : 'Other location';
+      }
+      return short ? (LOCATION_SHORT[session.location] || session.location) : session.location;
+    }
+
+    function isShiftReallySplit(shift) {
+      if (!shift) return false;
+      if (shift.isSplit) return true;
+      return (
+        shift.am.project !== shift.pm.project ||
+        shift.am.location !== shift.pm.location ||
+        shift.am.otherLocation !== shift.pm.otherLocation ||
+        shift.am.requester !== shift.pm.requester
+      );
+    }
+
+    function parseTimeToMinutes(timeStr) {
+      if (!timeStr) return 0;
+      const [hh, mm] = timeStr.split(':').map(Number);
+      return (hh || 0) * 60 + (mm || 0);
+    }
+
+    function calculateHoursFromTimes(startStr, endStr, lunchBreak) {
+      let startMin = parseTimeToMinutes(startStr);
+      let endMin = parseTimeToMinutes(endStr);
+      if (endMin < startMin) endMin += 24 * 60;
+      let diffHours = (endMin - startMin) / 60;
+      if (lunchBreak && diffHours > 1) diffHours -= 1;
+      diffHours = Math.max(0, Math.round(diffHours * 2) / 2);
+      const stdHours = Math.min(8, diffHours);
+      const otHours = Math.max(0, Math.round((diffHours - 8) * 2) / 2);
+      return { stdHours, otHours, totalHours: Math.round((stdHours + otHours) * 2) / 2 };
+    }
+
+    function equipmentMatchesText(eq, q) {
+      if (!q) return true;
+      return (
+        (eq.name || '').toLowerCase().includes(q) ||
+        (eq.plate || '').toLowerCase().includes(q) ||
+        (eq.driver || '').toLowerCase().includes(q) ||
+        (eq.phone || '').toLowerCase().includes(q)
+      );
+    }
+
+    function shiftMatchesText(shift, q) {
+      if (!q) return true;
+      if (!shift) return false;
+      const fields = [
+        shift.am?.project, shift.am?.location, shift.am?.otherLocation, shift.am?.requester,
+        shift.pm?.project, shift.pm?.location, shift.pm?.otherLocation, shift.pm?.requester,
+        shift.note
+      ];
+      return fields.some(f => String(f || '').toLowerCase().includes(q));
+    }
+
+    function shiftMatchesFilters(shift) {
+      if (!shift) return false;
+      if (state.filterProject !== 'all') {
+        const matchProj = shift.am?.project === state.filterProject || shift.pm?.project === state.filterProject;
+        if (!matchProj) return false;
+      }
+      if (state.filterLocation !== 'all') {
+        const matchLoc = shift.am?.location === state.filterLocation || shift.pm?.location === state.filterLocation;
+        if (!matchLoc) return false;
+      }
+      if (state.filterOnlyOt && !(Number(shift.otHours) > 0)) return false;
+      return true;
+    }
+
+    function sanitizePhone(phone) {
+      return String(phone || '').replace(/[^\d+]/g, '');
+    }
+
+    function openConfirm(message, onOk) {
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    /*************************************************************************
+     * 4. RENDER GIAO DIỆN
+     *************************************************************************/
+    function initSelectors() {
+      const selectMonth = document.getElementById('selectMonth');
+      const selectYear = document.getElementById('selectYear');
+      const filterProj = document.getElementById('filterProject');
+      const filterLoc = document.getElementById('filterLocation');
+
+      for (let m = 1; m <= 12; m++) {
+        selectMonth.innerHTML += `<option value="${m}">Tháng ${m}</option>`;
+      }
+      for (let y = 2024; y <= 2030; y++) {
+        selectYear.innerHTML += `<option value="${y}">${y}</option>`;
+      }
+      PROJECTS.forEach(p => {
+        filterProj.innerHTML += `<option value="${p}">${p}</option>`;
+      });
+      LOCATIONS.forEach(l => {
+        filterLoc.innerHTML += `<option value="${l}">${l}</option>`;
+      });
+    }
+
+    function getFilteredEquipments() {
+      const q = state.filterSearch.trim().toLowerCase();
+      if (!q) return state.equipments;
+      const monthPrefix = `${state.year}-${pad2(state.month)}-`;
+      return state.equipments.filter(eq => {
+        if (equipmentMatchesText(eq, q)) return true;
+        // Giữ lại thiết bị nếu trong tháng có ca chứa từ khóa (vd: tên người yêu cầu)
+        return Object.entries(state.shifts).some(([key, shift]) => {
+          return key.startsWith(monthPrefix) && key.endsWith(`|${eq.id}`) && shiftMatchesText(shift, q);
+        });
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('selectMonth').value = state.month;
+      document.getElementById('selectYear').value = state.year;
+
+      const monthText = `Tháng ${state.month} / ${state.year}`;
+      document.getElementById('kpiMonthLabel1').textContent = monthText;
+      document.getElementById('summaryMonthBadge').textContent = monthText;
+
+      const visibleEquipments = getFilteredEquipments();
+      renderMatrix(visibleEquipments);
+      renderSummaries(visibleEquipments);
+      renderAmPmSummaryTable(visibleEquipments);
+    }
+
+    function renderMatrix(visibleEquipments) {
+      const thead = document.getElementById('matrixHeader');
+      const tbody = document.getElementById('matrixBody');
+      const daysInMonth = getDaysInMonth(state.year, state.month);
+      const q = state.filterSearch.trim().toLowerCase();
+
+      const today = new Date();
+      const todayKey = formatDateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
+
+      // Header
+      let headerHtml = '<tr>';
+      headerHtml += `
+        <th class="sticky-col bg-navy-700 px-3 py-3 text-left text-xs font-bold uppercase tracking-wider border-r border-navy-600 min-w-[245px]">
+          Xe / Thiết bị • Biển số • Tài xế
+        </th>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(state.year, state.month - 1, day);
+        const dow = dateObj.getDay();
+        const isSun = dow === 0;
+        const isSat = dow === 6;
+        const dateKey = formatDateKey(state.year, state.month, day);
+        const isToday = dateKey === todayKey;
+
+        const thBg = isToday
+          ? 'bg-sky-600 text-white'
+          : isSun
+            ? 'bg-rose-900/90 text-rose-100'
+            : isSat
+              ? 'bg-amber-900/80 text-amber-100'
+              : 'bg-navy-700 text-slate-100';
+
+        headerHtml += `
+          <th class="${thBg} px-1.5 py-2 text-center border-r border-navy-600/70 min-w-[96px]">
+            <div class="text-[11px] font-extrabold leading-tight">${pad2(day)}/${pad2(state.month)}</div>
+            <div class="text-[10px] font-semibold opacity-90 mt-0.5">${isToday ? 'HÔM NAY' : DAY_NAMES[dow]}</div>
+          </th>`;
+      }
+      headerHtml += '</tr>';
+      thead.innerHTML = headerHtml;
+
+      if (visibleEquipments.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${daysInMonth + 1}" class="px-6 py-10 text-center text-slate-500 text-sm">
+              Không tìm thấy thiết bị hoặc ca làm việc nào phù hợp với từ khóa tìm kiếm.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      let rowsHtml = '';
+      visibleEquipments.forEach((eq, idx) => {
+        const dotCls = DOT_COLORS[idx % DOT_COLORS.length];
+        const telHref = sanitizePhone(eq.phone);
+        const eqMatchesQ = equipmentMatchesText(eq, q);
+
+        rowsHtml += `<tr class="group hover:bg-slate-50/70 transition-colors">`;
+        rowsHtml += `
+          <td class="sticky-col bg-white group-hover:bg-slate-50 px-3 py-2.5 border-r border-slate-200 align-top shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] min-w-[245px]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="w-2.5 h-2.5 rounded-full ${dotCls} shrink-0"></span>
+                  <span class="font-bold text-navy-700 text-xs sm:text-sm leading-tight">${eq.name}</span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  ${eq.plate ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono font-bold text-[10px]">${eq.plate}</span>` : ''}
+                  ${eq.driver ? `<span class="text-[11px] font-medium text-slate-700 truncate">${eq.driver}</span>` : ''}
+                </div>
+                ${eq.phone ? `
+                  <div class="mt-0.5">
+                    <a href="tel:${telHref}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 hover:text-sky-800 hover:underline">
+                      <span>📞</span><span>${eq.phone}</span>
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <button type="button" data-edit-eq="${eq.id}" title="Sửa thông tin xe"
+                  class="btn-edit-eq w-6 h-6 rounded-md bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center text-xs transition">
+                  ✎
+                </button>
+                <button type="button" data-del-eq="${eq.id}" title="Xóa xe này"
+                  class="btn-del-eq w-6 h-6 rounded-md bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center text-xs transition">
+                  🗑
+                </button>
+              </div>
+            </div>
+          </td>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateObj = new Date(state.year, state.month - 1, day);
+          const dow = dateObj.getDay();
+          const isSun = dow === 0;
+          const isSat = dow === 6;
+          const dateKey = formatDateKey(state.year, state.month, day);
+          const isToday = dateKey === todayKey;
+
+          const tdBg = isToday
+            ? 'bg-sky-50/90'
+            : isSun
+              ? 'bg-rose-50/50'
+              : isSat
+                ? 'bg-amber-50/40'
+                : 'bg-white';
+
+          const shift = state.shifts[`${dateKey}|${eq.id}`];
+          const textPass = !q || eqMatchesQ || shiftMatchesText(shift, q);
+          const isFilteredOut = shift && (!shiftMatchesFilters(shift) || !textPass);
+
+          rowsHtml += `<td class="${tdBg} p-1 border-r border-slate-200 align-top">`;
+
+          if (shift) {
+            const meta = STATUS_META[shift.status] || STATUS_META.active;
+            const hasOt = Number(shift.otHours) > 0;
+            const split = isShiftReallySplit(shift);
+
+            const amLocFull = getSessionLocation(shift.am, false);
+            const pmLocFull = getSessionLocation(shift.pm, false);
+            const amLocShort = getSessionLocation(shift.am, true);
+            const pmLocShort = getSessionLocation(shift.pm, true);
+
+            const amProjCls = PROJECT_COLORS[shift.am?.project] || 'bg-slate-500 text-white';
+            const pmProjCls = PROJECT_COLORS[shift.pm?.project] || 'bg-slate-500 text-white';
+
+            const tooltipLines = [
+              `Thiết bị: ${eq.name}${eq.plate ? ` (${eq.plate})` : ''}`,
+              eq.driver ? `Tài xế: ${eq.driver}${eq.phone ? ` - ${eq.phone}` : ''}` : '',
+              `Ngày: ${pad2(day)}/${pad2(state.month)}/${state.year}`,
+              `Trạng thái: ${meta.label}`,
+              shift.status === 'active'
+                ? `Ca: ${shift.startTime}–${shift.endTime} (${formatHours(shift.stdHours)}h) | OT: ${formatHours(shift.otHours)}h`
+                : '',
+              split ? '--- BUỔI SÁNG ---' : '--- CẢ NGÀY ---',
+              shift.am?.project ? `Dự án: ${shift.am.project}` : '',
+              amLocFull ? `Vị trí: ${amLocFull}` : '',
+              shift.am?.requester ? `Người yêu cầu: ${shift.am.requester}` : '',
+              split ? '--- BUỔI CHIỀU ---' : '',
+              split && shift.pm?.project ? `Dự án: ${shift.pm.project}` : '',
+              split && pmLocFull ? `Vị trí: ${pmLocFull}` : '',
+              split && shift.pm?.requester ? `Người yêu cầu: ${shift.pm.requester}` : '',
+              shift.note ? `Ghi chú: ${shift.note}` : ''
+            ].filter(Boolean).join('\n');
+
+            rowsHtml += `
+              <button type="button" data-date="${dateKey}" data-eq="${eq.id}" title="${tooltipLines.replace(/"/g, '&quot;')}"
+                class="cell-btn w-full min-h-[70px] text-left rounded-lg border p-1 transition hover:shadow-md ${meta.cell} ${isFilteredOut ? 'opacity-25 grayscale' : ''}">
+                <div class="flex items-center justify-between gap-0.5 leading-none mb-1">
+                  ${shift.status === 'active'
+                    ? `<span class="text-[10px] font-extrabold text-emerald-800">${formatHours(shift.stdHours)}h</span>`
+                    : `<span class="text-[9px] font-bold">${meta.label}</span>`
+                  }
+                  ${hasOt ? `<span class="px-1 py-0.5 rounded bg-orange-500 text-white text-[9px] font-extrabold">+${formatHours(shift.otHours)}h</span>` : ''}
+                </div>
+
+                ${split ? `
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-1 leading-tight">
+                      <span class="px-1 rounded bg-sky-200/90 text-sky-950 font-extrabold text-[8px]">S:</span>
+                      ${shift.am?.project ? `<span class="px-1 rounded text-[8px] font-bold ${amProjCls}">${shift.am.project}</span>` : ''}
+                      <span class="text-[9px] font-semibold text-slate-700 truncate">${amLocShort}</span>
+                    </div>
+                    <div class="flex items-center gap-1 leading-tight">
+                      <span class="px-1 rounded bg-indigo-200/90 text-indigo-950 font-extrabold text-[8px]">C:</span>
+                      ${shift.pm?.project ? `<span class="px-1 rounded text-[8px] font-bold ${pmProjCls}">${shift.pm.project}</span>` : ''}
+                      <span class="text-[9px] font-semibold text-slate-700 truncate">${pmLocShort}</span>
+                    </div>
+                  </div>
+                ` : `
+                  <div>
+                    ${shift.am?.project ? `<span class="inline-block px-1 py-[1px] rounded text-[9px] font-bold leading-tight ${amProjCls}">${shift.am.project}</span>` : ''}
+                    ${amLocShort ? `<div class="mt-0.5 text-[9px] font-semibold text-slate-700 truncate leading-tight">${amLocShort}</div>` : ''}
+                    ${shift.am?.requester ? `<div class="mt-0.5 text-[8px] font-medium text-slate-500 truncate leading-tight">YC: ${shift.am.requester}</div>` : ''}
+                  </div>
+                `}
+              </button>
+            `;
+          } else {
+            rowsHtml += `
+              <button type="button" data-date="${dateKey}" data-eq="${eq.id}"
+                class="cell-btn w-full h-[70px] rounded-lg border border-dashed border-transparent hover:border-slate-300 hover:bg-slate-100/80 text-slate-300 hover:text-slate-500 flex items-center justify-center text-xs transition">
+                +
+              </button>
+            `;
+          }
+          rowsHtml += `</td>`;
+        }
+        rowsHtml += `</tr>`;
+      });
+
+      tbody.innerHTML = rowsHtml;
+
+      tbody.querySelectorAll('.cell-btn').forEach(btn => {
+        btn.addEventListener('click', () => openShiftModal(btn.dataset.date, btn.dataset.eq));
+      });
+      tbody.querySelectorAll('.btn-edit-eq').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEquipmentModal(btn.dataset.editEq);
+        });
+      });
+      tbody.querySelectorAll('.btn-del-eq').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          requestDeleteEquipment(btn.dataset.delEq);
+        });
+      });
+    }
+
+    function renderSummaries(visibleEquipments) {
+      const monthPrefix = `${state.year}-${pad2(state.month)}-`;
+      const visibleIds = new Set(visibleEquipments.map(e => e.id));
+      const q = state.filterSearch.trim().toLowerCase();
+
+      let totalShifts = 0;
+      let totalStd = 0;
+      let totalOt = 0;
+
+      const byEq = {};
+      visibleEquipments.forEach(eq => {
+        byEq[eq.id] = { eq, shifts: 0, std: 0, ot: 0 };
+      });
+
+      const byProj = {};
+      PROJECTS.forEach(p => {
+        byProj[p] = { sessions: 0, ot: 0, total: 0 };
+      });
+
+      Object.entries(state.shifts).forEach(([key, s]) => {
+        if (!key.startsWith(monthPrefix) || !s) return;
+        const eqId = key.split('|')[1];
+        if (!visibleIds.has(eqId)) return;
+        const eq = visibleEquipments.find(e => e.id === eqId);
+        if (!shiftMatchesFilters(s)) return;
+        if (q && !equipmentMatchesText(eq, q) && !shiftMatchesText(s, q)) return;
+        if (s.status !== 'active') return;
+
+        const std = Number(s.stdHours) || 0;
+        const ot = Number(s.otHours) || 0;
+        const sum = std + ot;
+
+        totalShifts++;
+        totalStd += std;
+        totalOt += ot;
+
+        if (byEq[eqId]) {
+          byEq[eqId].shifts++;
+          byEq[eqId].std += std;
+          byEq[eqId].ot += ot;
+        }
+
+        // Phân bổ theo từng buổi Sáng (nửa tổng giờ) & Chiều (nửa tổng giờ)
+        const halfStd = std / 2;
+        const halfOt = ot / 2;
+        if (s.am?.project && byProj[s.am.project]) {
+          byProj[s.am.project].sessions++;
+          byProj[s.am.project].ot += halfOt;
+          byProj[s.am.project].total += halfStd + halfOt;
+        }
+        if (s.pm?.project && byProj[s.pm.project]) {
+          byProj[s.pm.project].sessions++;
+          byProj[s.pm.project].ot += halfOt;
+          byProj[s.pm.project].total += halfStd + halfOt;
+        }
+      });
+
+      document.getElementById('kpiTotalEquipments').textContent = state.equipments.length;
+      document.getElementById('kpiTotalShifts').textContent = totalShifts;
+      document.getElementById('kpiStandardHours').textContent = formatHours(totalStd);
+      document.getElementById('kpiOtHours').textContent = formatHours(totalOt);
+
+      document.getElementById('summaryTableBody').innerHTML = visibleEquipments.map(eq => {
+        const d = byEq[eq.id];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5">
+              <div class="font-bold text-navy-700 leading-tight">${eq.name}</div>
+              ${eq.plate ? `<span class="inline-block mt-0.5 px-1.5 py-[1px] rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono text-[10px] font-semibold">${eq.plate}</span>` : ''}
+            </td>
+            <td class="px-3 py-2.5">
+              <div class="text-xs font-semibold text-slate-700">${eq.driver || '-'}</div>
+              ${eq.phone ? `<a href="tel:${sanitizePhone(eq.phone)}" class="text-[11px] font-medium text-sky-600 hover:underline">${eq.phone}</a>` : ''}
+            </td>
+            <td class="px-2.5 py-2.5 text-center font-semibold text-slate-700">${d.shifts}</td>
+            <td class="px-2.5 py-2.5 text-right font-semibold text-emerald-700">${formatHours(d.std)}h</td>
+            <td class="px-3 py-2.5 text-right font-bold ${d.ot > 0 ? 'text-orange-600' : 'text-slate-400'}">${formatHours(d.ot)}h</td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('projectSummaryBody').innerHTML = PROJECTS.map(p => {
+        const d = byProj[p];
+        const badgeCls = PROJECT_COLORS[p] || 'bg-slate-500 text-white';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5">
+              <span class="inline-block px-2 py-0.5 rounded text-xs font-bold ${badgeCls}">${p}</span>
+            </td>
+            <td class="px-2.5 py-2.5 text-center font-medium text-slate-700">${d.sessions}</td>
+            <td class="px-2.5 py-2.5 text-right font-bold ${d.ot > 0 ? 'text-orange-600' : 'text-slate-400'}">${formatHours(d.ot)}h</td>
+            <td class="px-4 py-2.5 text-right font-extrabold text-navy-700">${formatHours(d.total)}h</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // Bảng tổng hợp chi tiết theo Sáng / Chiều
+    function renderAmPmSummaryTable(visibleEquipments) {
+      const tbody = document.getElementById('amPmSummaryBody');
+      const countBadge = document.getElementById('amPmCountBadge');
+      const monthPrefix = `${state.year}-${pad2(state.month)}-`;
+      const visibleMap = new Map(visibleEquipments.map(e => [e.id, e]));
+      const q = state.filterSearch.trim().toLowerCase();
+
+      const rows = [];
+      Object.keys(state.shifts).sort().forEach(key => {
+        if (!key.startsWith(monthPrefix)) return;
+        const [dateStr, eqId] = key.split('|');
+        const eq = visibleMap.get(eqId);
+        if (!eq) return;
+        const s = state.shifts[key];
+        if (!shiftMatchesFilters(s)) return;
+        if (q && !equipmentMatchesText(eq, q) && !shiftMatchesText(s, q)) return;
+        rows.push({ dateStr, eq, s });
+      });
+
+      countBadge.textContent = `${rows.length} ca`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-slate-500 text-sm">
+              Không có ca làm việc nào phù hợp trong tháng ${state.month}/${state.year}.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ dateStr, eq, s }) => {
+        const [y, m, d] = dateStr.split('-');
+        const meta = STATUS_META[s.status] || STATUS_META.active;
+        const amProjCls = PROJECT_COLORS[s.am?.project] || 'bg-slate-400 text-white';
+        const pmProjCls = PROJECT_COLORS[s.pm?.project] || 'bg-slate-400 text-white';
+        const amLoc = getSessionLocation(s.am, false);
+        const pmLoc = getSessionLocation(s.pm, false);
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-3 py-2.5 whitespace-nowrap align-top">
+              <div class="font-bold text-navy-700">${d}/${m}/${y}</div>
+              <span class="inline-block mt-0.5 px-1.5 py-[1px] rounded text-[10px] font-bold border ${meta.cell}">${meta.label}</span>
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-bold text-slate-800">${eq.name}</div>
+              <div class="text-[11px] text-slate-500">${[eq.plate, eq.driver].filter(Boolean).join(' • ') || '-'}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top bg-sky-50/35">
+              ${s.am?.project || amLoc || s.am?.requester ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${s.am?.project ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${amProjCls}">${s.am.project}</span>` : ''}
+                  ${amLoc ? `<span class="text-xs font-semibold text-slate-700">${amLoc}</span>` : ''}
+                </div>
+                ${s.am?.requester ? `<div class="mt-1 text-[11px] text-sky-900 font-medium">👤 ${s.am.requester}</div>` : ''}
+              ` : '<span class="text-slate-400 text-xs">-</span>'}
+            </td>
+            <td class="px-3 py-2.5 align-top bg-indigo-50/35">
+              ${s.pm?.project || pmLoc || s.pm?.requester ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${s.pm?.project ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${pmProjCls}">${s.pm.project}</span>` : ''}
+                  ${pmLoc ? `<span class="text-xs font-semibold text-slate-700">${pmLoc}</span>` : ''}
+                </div>
+                ${s.pm?.requester ? `<div class="mt-1 text-[11px] text-indigo-900 font-medium">👤 ${s.pm.requester}</div>` : ''}
+              ` : '<span class="text-slate-400 text-xs">-</span>'}
+            </td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap align-top">
+              <div class="font-bold text-emerald-700">${formatHours(s.stdHours)}h</div>
+              ${Number(s.otHours) > 0
+                ? `<div class="text-xs font-extrabold text-orange-600">+${formatHours(s.otHours)}h OT</div>`
+                : `<div class="text-[11px] text-slate-400">0h OT</div>`
+              }
+            </td>
+            <td class="px-3 py-2.5 text-xs text-slate-600 align-top">
+              ${s.note || '-'}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 5. MODAL QUẢN LÝ XE / THIẾT BỊ (THÊM / SỬA / XÓA)
+     *************************************************************************/
+    const eqModal = document.getElementById('equipmentModal');
+
+    function openEquipmentModal(eqId = null) {
+      editingEqId = eqId;
+      const existing = eqId ? state.equipments.find(e => e.id === eqId) : null;
+
+      document.getElementById('eqModalTitle').textContent = existing
+        ? 'Cập nhật thông tin xe / thiết bị'
+        : 'Thêm xe / Thiết bị mới';
+      document.getElementById('eqName').value = existing?.name || '';
+      document.getElementById('eqPlate').value = existing?.plate || '';
+      document.getElementById('eqDriver').value = existing?.driver || '';
+      document.getElementById('eqPhone').value = existing?.phone || '';
+
+      document.getElementById('btnDeleteEqInModal').classList.toggle('hidden', !existing);
+      eqModal.classList.remove('hidden');
+      eqModal.classList.add('flex');
+      document.getElementById('eqName').focus();
+    }
+
+    function closeEquipmentModal() {
+      eqModal.classList.add('hidden');
+      eqModal.classList.remove('flex');
+      editingEqId = null;
+    }
+
+    function requestDeleteEquipment(eqId) {
+      const eq = state.equipments.find(e => e.id === eqId);
+      if (!eq) return;
+      openConfirm(
+        `Bạn có chắc muốn xóa "${eq.name}"${eq.plate ? ` (${eq.plate})` : ''} và toàn bộ ca làm việc liên quan?`,
+        () => {
+          state.equipments = state.equipments.filter(e => e.id !== eqId);
+          Object.keys(state.shifts).forEach(k => {
+            if (k.endsWith(`|${eqId}`)) delete state.shifts[k];
+          });
+          saveAllData();
+          closeEquipmentModal();
+          renderAll();
+          showToast(`Đã xóa thiết bị ${eq.name}`, '🗑️');
+        }
+      );
+    }
+
+    document.getElementById('btnAddEquipment').addEventListener('click', () => openEquipmentModal(null));
+    document.getElementById('btnCloseEqModal').addEventListener('click', closeEquipmentModal);
+    document.getElementById('btnCancelEqModal').addEventListener('click', closeEquipmentModal);
+    eqModal.addEventListener('click', (e) => { if (e.target === eqModal) closeEquipmentModal(); });
+    document.getElementById('btnDeleteEqInModal').addEventListener('click', () => {
+      if (editingEqId) requestDeleteEquipment(editingEqId);
+    });
+
+    document.getElementById('equipmentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('eqName').value.trim();
+      const plate = document.getElementById('eqPlate').value.trim().toUpperCase();
+      const driver = document.getElementById('eqDriver').value.trim();
+      const phone = document.getElementById('eqPhone').value.trim();
+
+      if (!name) {
+        showToast('Vui lòng nhập Loại xe / Thiết bị!', '⚠️');
+        return;
+      }
+
+      if (editingEqId) {
+        const idx = state.equipments.findIndex(e => e.id === editingEqId);
+        if (idx !== -1) state.equipments[idx] = { ...state.equipments[idx], name, plate, driver, phone };
+        showToast('Đã cập nhật thông tin thiết bị!');
+      } else {
+        state.equipments.push({ id: 'eq_' + Date.now(), name, plate, driver, phone });
+        showToast(`Đã thêm thiết bị "${name}"!`);
+      }
+
+      saveAllData();
+      closeEquipmentModal();
+      renderAll();
+    });
+
+    /*************************************************************************
+     * 6. MODAL ĐĂNG KÝ / CẬP NHẬT CA LÀM VIỆC (SÁNG / CHIỀU)
+     *************************************************************************/
+    const shiftModal = document.getElementById('shiftModal');
+    const fStatus = document.getElementById('fStatus');
+    const timeFieldsWrap = document.getElementById('timeFieldsWrap');
+
+    const fAmProject = document.getElementById('fAmProject');
+    const fAmLocation = document.getElementById('fAmLocation');
+    const amOtherLocationWrap = document.getElementById('amOtherLocationWrap');
+    const fAmOtherLocation = document.getElementById('fAmOtherLocation');
+    const fAmRequester = document.getElementById('fAmRequester');
+
+    const fPmProject = document.getElementById('fPmProject');
+    const fPmLocation = document.getElementById('fPmLocation');
+    const pmOtherLocationWrap = document.getElementById('pmOtherLocationWrap');
+    const fPmOtherLocation = document.getElementById('fPmOtherLocation');
+    const fPmRequester = document.getElementById('fPmRequester');
+
+    const afternoonBlock = document.getElementById('afternoonBlock');
+    const morningBlockTitle = document.getElementById('morningBlockTitle');
+
+    function getSplitMode() {
+      const checked = document.querySelector('input[name="splitMode"]:checked');
+      return checked ? checked.value : 'same';
+    }
+
+    function setSplitMode(mode) {
+      const radio = document.querySelector(`input[name="splitMode"][value="${mode}"]`);
+      if (radio) radio.checked = true;
+      const isSplit = mode === 'split';
+      afternoonBlock.classList.toggle('hidden', !isSplit);
+      morningBlockTitle.textContent = isSplit
+        ? '☀️ Buổi Sáng (AM)'
+        : '☀️ Khu vực & Người yêu cầu (Cả ngày)';
+      toggleOtherLocationFields();
+    }
+
+    function toggleOtherLocationFields() {
+      const isAmOther = fAmLocation.value === 'Other location';
+      amOtherLocationWrap.classList.toggle('hidden', !isAmOther);
+      fAmOtherLocation.required = isAmOther;
+
+      const isSplit = getSplitMode() === 'split';
+      const isPmOther = isSplit && fPmLocation.value === 'Other location';
+      pmOtherLocationWrap.classList.toggle('hidden', !isPmOther);
+      fPmOtherLocation.required = isPmOther;
+    }
+
+    function toggleTimeFieldsByStatus() {
+      timeFieldsWrap.classList.toggle('opacity-50', fStatus.value !== 'active');
+    }
+
+    document.querySelectorAll('input[name="splitMode"]').forEach(r => {
+      r.addEventListener('change', () => setSplitMode(r.value));
+    });
+    fAmLocation.addEventListener('change', toggleOtherLocationFields);
+    fPmLocation.addEventListener('change', toggleOtherLocationFields);
+    fStatus.addEventListener('change', toggleTimeFieldsByStatus);
+
+    document.getElementById('btnCopyAmToPm').addEventListener('click', () => {
+      fPmProject.value = fAmProject.value;
+      fPmLocation.value = fAmLocation.value;
+      fPmOtherLocation.value = fAmOtherLocation.value;
+      fPmRequester.value = fAmRequester.value;
+      toggleOtherLocationFields();
+      showToast('Đã chép thông tin Sáng sang Chiều', '📋');
+    });
+
+    function openShiftModal(dateStr, equipmentId) {
+      activeCell = { dateStr, equipmentId };
+      isManualOtEdited = false;
+
+      const eq = state.equipments.find(e => e.id === equipmentId);
+      const [y, m, d] = dateStr.split('-');
+      document.getElementById('modalSubtitle').textContent = `${eq ? eq.name : ''} • Ngày ${d}/${m}/${y}`;
+      document.getElementById('modalDriverInfo').textContent = [
+        eq?.plate ? `BS: ${eq.plate}` : '',
+        eq?.driver ? `Tài xế: ${eq.driver}` : '',
+        eq?.phone ? `SĐT: ${eq.phone}` : ''
+      ].filter(Boolean).join(' • ') || 'Chưa cập nhật biển số / tài xế';
+
+      const existing = normalizeShift(state.shifts[`${dateStr}|${equipmentId}`]);
+      fStatus.value = existing ? existing.status : 'active';
+
+      const split = existing ? isShiftReallySplit(existing) : false;
+      setSplitMode(split ? 'split' : 'same');
+
+      fAmProject.value = existing?.am?.project || '';
+      fAmLocation.value = existing?.am?.location || '';
+      fAmOtherLocation.value = existing?.am?.otherLocation || '';
+      fAmRequester.value = existing?.am?.requester || '';
+
+      fPmProject.value = existing?.pm?.project || '';
+      fPmLocation.value = existing?.pm?.location || '';
+      fPmOtherLocation.value = existing?.pm?.otherLocation || '';
+      fPmRequester.value = existing?.pm?.requester || '';
+
+      document.getElementById('fStartTime').value = existing?.startTime || '07:30';
+      document.getElementById('fEndTime').value = existing?.endTime || '16:30';
+      document.getElementById('fLunchBreak').checked = existing ? !!existing.lunchBreak : true;
+      document.getElementById('fNote').value = existing?.note || '';
+
+      toggleOtherLocationFields();
+      toggleTimeFieldsByStatus();
+
+      if (existing) {
+        document.getElementById('fManualOt').value = existing.otHours ?? 0;
+        isManualOtEdited = true;
+        updateModalCalculatedDisplay(existing.stdHours, existing.otHours);
+        document.getElementById('btnDeleteShift').classList.remove('hidden');
+      } else {
+        recalculateModalHours();
+        document.getElementById('btnDeleteShift').classList.add('hidden');
+      }
+
+      shiftModal.classList.remove('hidden');
+      shiftModal.classList.add('flex');
+    }
+
+    function closeShiftModal() {
+      shiftModal.classList.add('hidden');
+      shiftModal.classList.remove('flex');
+    }
+
+    function updateModalCalculatedDisplay(stdHours, otHours) {
+      const total = Math.round(((Number(stdHours) || 0) + (Number(otHours) || 0)) * 2) / 2;
+      document.getElementById('calcStdHours').textContent = `${formatHours(stdHours)}h`;
+      document.getElementById('calcTotalHours').textContent = `${formatHours(total)}h`;
+    }
+
+    function recalculateModalHours() {
+      const startStr = document.getElementById('fStartTime').value;
+      const endStr = document.getElementById('fEndTime').value;
+      const lunchBreak = document.getElementById('fLunchBreak').checked;
+      const res = calculateHoursFromTimes(startStr, endStr, lunchBreak);
+      if (!isManualOtEdited) {
+        document.getElementById('fManualOt').value = res.otHours;
+      }
+      const otVal = Math.max(0, Number(document.getElementById('fManualOt').value) || 0);
+      updateModalCalculatedDisplay(res.stdHours, otVal);
+    }
+
+    document.getElementById('fStartTime').addEventListener('input', () => { isManualOtEdited = false; recalculateModalHours(); });
+    document.getElementById('fEndTime').addEventListener('input', () => { isManualOtEdited = false; recalculateModalHours(); });
+    document.getElementById('fLunchBreak').addEventListener('change', () => { isManualOtEdited = false; recalculateModalHours(); });
+    document.getElementById('fManualOt').addEventListener('input', () => { isManualOtEdited = true; recalculateModalHours(); });
+
+    document.getElementById('shiftForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const key = `${activeCell.dateStr}|${activeCell.equipmentId}`;
+      const status = fStatus.value;
+      const isSplit = getSplitMode() === 'split';
+
+      const am = {
+        project: fAmProject.value,
+        location: fAmLocation.value,
+        otherLocation: fAmLocation.value === 'Other location' ? fAmOtherLocation.value.trim() : '',
+        requester: fAmRequester.value.trim()
+      };
+
+      if (am.location === 'Other location' && !am.otherLocation) {
+        showToast('Vui lòng nhập tên vị trí cụ thể buổi Sáng!', '⚠️');
+        fAmOtherLocation.focus();
+        return;
+      }
+
+      const pm = isSplit ? {
+        project: fPmProject.value,
+        location: fPmLocation.value,
+        otherLocation: fPmLocation.value === 'Other location' ? fPmOtherLocation.value.trim() : '',
+        requester: fPmRequester.value.trim()
+      } : { ...am };
+
+      if (isSplit && pm.location === 'Other location' && !pm.otherLocation) {
+        showToast('Vui lòng nhập tên vị trí cụ thể buổi Chiều!', '⚠️');
+        fPmOtherLocation.focus();
+        return;
+      }
+
+      const startTime = document.getElementById('fStartTime').value;
+      const endTime = document.getElementById('fEndTime').value;
+      const lunchBreak = document.getElementById('fLunchBreak').checked;
+      const calc = calculateHoursFromTimes(startTime, endTime, lunchBreak);
+      const otHours = status === 'active' ? Math.max(0, Number(document.getElementById('fManualOt').value) || 0) : 0;
+      const stdHours = status === 'active' ? calc.stdHours : 0;
+
+      state.shifts[key] = {
+        status,
+        isSplit,
+        am,
+        pm,
+        startTime,
+        endTime,
+        lunchBreak,
+        stdHours,
+        otHours,
+        totalHours: Math.round((stdHours + otHours) * 2) / 2,
+        note: document.getElementById('fNote').value.trim()
+      };
+
+      saveAllData();
+      renderAll();
+      closeShiftModal();
+      showToast('Đã lưu ca làm việc thành công!');
+    });
+
+    document.getElementById('btnDeleteShift').addEventListener('click', () => {
+      delete state.shifts[`${activeCell.dateStr}|${activeCell.equipmentId}`];
+      saveAllData();
+      renderAll();
+      closeShiftModal();
+      showToast('Đã xóa ca làm việc', '🗑️');
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', closeShiftModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeShiftModal);
+    shiftModal.addEventListener('click', (e) => { if (e.target === shiftModal) closeShiftModal(); });
+
+    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirm();
+    });
+
+    /*************************************************************************
+     * 7. CHUYỂN THÁNG, BỘ LỌC & XUẤT CSV (18 CỘT CHUẨN UTF-8 BOM)
+     *************************************************************************/
+    document.getElementById('btnPrevMonth').addEventListener('click', () => {
+      state.month--;
+      if (state.month < 1) { state.month = 12; state.year--; }
+      renderAll();
+    });
+    document.getElementById('btnNextMonth').addEventListener('click', () => {
+      state.month++;
+      if (state.month > 12) { state.month = 1; state.year++; }
+      renderAll();
+    });
+    document.getElementById('btnToday').addEventListener('click', () => {
+      const now = new Date();
+      state.year = now.getFullYear();
+      state.month = now.getMonth() + 1;
+      renderAll();
+      showToast(`Đã chuyển về Tháng ${state.month}/${state.year}`, '📅');
+    });
+    document.getElementById('selectMonth').addEventListener('change', (e) => { state.month = Number(e.target.value); renderAll(); });
+    document.getElementById('selectYear').addEventListener('change', (e) => { state.year = Number(e.target.value); renderAll(); });
+
+    document.getElementById('filterSearch').addEventListener('input', (e) => { state.filterSearch = e.target.value; renderAll(); });
+    document.getElementById('filterProject').addEventListener('change', (e) => { state.filterProject = e.target.value; renderAll(); });
+    document.getElementById('filterLocation').addEventListener('change', (e) => { state.filterLocation = e.target.value; renderAll(); });
+    document.getElementById('filterOnlyOt').addEventListener('change', (e) => { state.filterOnlyOt = e.target.checked; renderAll(); });
+
+    document.getElementById('btnClearFilters').addEventListener('click', () => {
+      state.filterSearch = '';
+      state.filterProject = 'all';
+      state.filterLocation = 'all';
+      state.filterOnlyOt = false;
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterProject').value = 'all';
+      document.getElementById('filterLocation').value = 'all';
+      document.getElementById('filterOnlyOt').checked = false;
+      renderAll();
+      showToast('Đã xóa tất cả bộ lọc');
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      openConfirm('Khôi phục danh sách 4 xe mặc định và dữ liệu mẫu Tháng 12/2026?', () => {
+        state.equipments = DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
+        state.shifts = { ...state.shifts, ...getSampleShifts() };
+        state.year = 2026;
+        state.month = 12;
+        saveAllData();
+        renderAll();
+        showToast('Đã khôi phục dữ liệu mẫu!', '🔄');
+      });
+    });
+
+    function csvEscape(val) {
+      return `"${String(val ?? '').replace(/"/g, '""')}"`;
+    }
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const monthPrefix = `${state.year}-${pad2(state.month)}-`;
+      const headers = [
+        'Ngày', 'Loại xe', 'Biển số', 'Tên tài xế', 'SĐT liên hệ',
+        'Trạng thái', 'Giờ bắt đầu', 'Giờ kết thúc',
+        'Giờ chuẩn', 'Giờ OT', 'Tổng giờ',
+        'Dự án Sáng', 'Vị trí Sáng', 'Người YC Sáng',
+        'Dự án Chiều', 'Vị trí Chiều', 'Người YC Chiều',
+        'Ghi chú'
+      ];
+
+      const rows = [headers.map(csvEscape).join(',')];
+      const keys = Object.keys(state.shifts).filter(k => k.startsWith(monthPrefix)).sort();
+
+      if (keys.length === 0) {
+        showToast('Tháng này chưa có ca nào để xuất CSV!', '⚠️');
+        return;
+      }
+
+      keys.forEach(key => {
+        const [dateStr, eqId] = key.split('|');
+        const eq = state.equipments.find(e => e.id === eqId);
+        if (!eq) return;
+        const s = normalizeShift(state.shifts[key]);
+        const statusLabel = STATUS_META[s.status]?.label || s.status;
+        const [y, m, d] = dateStr.split('-');
+        rows.push([
+          `${d}/${m}/${y}`,
+          eq.name,
+          eq.plate || '',
+          eq.driver || '',
+          eq.phone || '',
+          statusLabel,
+          s.startTime || '',
+          s.endTime || '',
+          formatHours(s.stdHours),
+          formatHours(s.otHours),
+          formatHours((Number(s.stdHours) || 0) + (Number(s.otHours) || 0)),
+          s.am?.project || '',
+          getSessionLocation(s.am, false),
+          s.am?.requester || '',
+          s.pm?.project || '',
+          getSessionLocation(s.pm, false),
+          s.pm?.requester || '',
+          s.note || ''
+        ].map(csvEscape).join(','));
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Bang_Ca_Thiet_Bi_SangChieu_T${pad2(state.month)}_${state.year}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file CSV Tháng ${state.month}/${state.year}!`, '📥');
+    });
+
+    /*************************************************************************
+     * 8. KHỞI TẠO
+     *************************************************************************/
+    initSelectors();
+    loadData();
+    renderAll();
+  </script>
+
+  <script>
+    /*************************************************************************
+     * 9. ĐỒNG BỘ ONEDRIVE (Microsoft Graph + MSAL)
+     *    - Dữ liệu lưu trong 1 file JSON trên OneDrive của người tạo.
+     *    - Chia sẻ: mời email (quyền sửa / chỉ xem) và gửi "Link ứng dụng".
+     *    - Nhiều người sửa cùng lúc: gộp thay đổi theo từng ca / từng xe.
+     *************************************************************************/
+    // Điền Client ID (Application ID) của app đăng ký trên Microsoft Entra vào đây
+    // để người dùng khác không phải nhập. Để trống thì nhập trong nút ⚙ Cài đặt.
+    const DEFAULT_CLIENT_ID = '';
+    const DEFAULT_AUTHORITY = 'https://login.microsoftonline.com/common';
+    const GRAPH = 'https://graph.microsoft.com/v1.0';
+    const SCOPES = ['User.Read', 'Files.ReadWrite.All'];
+    const DATA_FOLDER = 'BangCaThietBi';
+    const DATA_FILE = 'du-lieu-ca-thiet-bi.json';
+    const LS_CFG = 'shiftlog_cloud_cfg_v1';      // { clientId, authority }
+    const LS_SRC = 'shiftlog_cloud_source_v1';   // { driveId, itemId, name, owner }
+    const LS_BASE = 'shiftlog_cloud_base_v1';    // { etag, data }
+    const POLL_MS = 20000;
+
+    const cloud = {
+      msal: null, account: null, source: null,
+      base: null, etag: null,
+      readOnly: false, busy: false, pushTimer: null, pollTimer: null,
+      status: 'off', lastSync: null, error: ''
+    };
+
+    // Cửa sổ popup đăng nhập quay về chính trang này: không chạy gì thêm.
+    const IS_AUTH_POPUP = !!(window.opener && window.opener !== window &&
+      /(code|error)=/.test(location.hash + location.search));
+
+    function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function appBaseUrl() { return location.origin + location.pathname; }
+
+    function getCfg() {
+      const c = lsGet(LS_CFG) || {};
+      return { clientId: (c.clientId || DEFAULT_CLIENT_ID || '').trim(), authority: c.authority || DEFAULT_AUTHORITY };
+    }
+
+    /* ---------- Gộp dữ liệu (3 chiều: gốc / máy này / OneDrive) ---------- */
+    function snapshot() {
+      return JSON.parse(JSON.stringify({ equipments: state.equipments, shifts: state.shifts }));
+    }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    function mergeMap(base, local, remote) {
+      const out = { ...remote };
+      new Set([...Object.keys(base), ...Object.keys(local)]).forEach(k => {
+        if (!same(base[k], local[k])) {
+          if (local[k] === undefined) delete out[k]; else out[k] = local[k];
+        }
+      });
+      return out;
+    }
+    function toMap(arr) { const m = {}; (arr || []).forEach(e => { if (e && e.id) m[e.id] = e; }); return m; }
+    function mergeData(base, local, remote) {
+      base = base || { equipments: [], shifts: {} };
+      const eqMap = mergeMap(toMap(base.equipments), toMap(local.equipments), toMap(remote.equipments));
+      const order = [];
+      (remote.equipments || []).forEach(e => { if (eqMap[e.id] && !order.includes(e.id)) order.push(e.id); });
+      (local.equipments || []).forEach(e => { if (eqMap[e.id] && !order.includes(e.id)) order.push(e.id); });
+      return {
+        equipments: order.map(id => eqMap[id]),
+        shifts: mergeMap(base.shifts || {}, local.shifts || {}, remote.shifts || {})
+      };
+    }
+    function hasLocalChanges() { return !cloud.base || !same(cloud.base, snapshot()); }
+
+    function applyData(data) {
+      const sel = { year: state.year, month: state.month };
+      state.equipments = Array.isArray(data.equipments) ? data.equipments : [];
+      state.shifts = {};
+      Object.entries(data.shifts || {}).forEach(([k, v]) => { state.shifts[k] = normalizeShift(v); });
+      Object.assign(state, sel);
+      writeLocalCache();
+      renderAll();
+    }
+    function writeLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EQ, JSON.stringify(state.equipments));
+        localStorage.setItem(STORAGE_KEY_SHIFTS, JSON.stringify(state.shifts));
+      } catch (e) {}
+    }
+    function setBase(data, etag) {
+      cloud.base = JSON.parse(JSON.stringify(data));
+      cloud.etag = etag;
+      lsSet(LS_BASE, { etag, data: cloud.base, key: sourceKey() });
+    }
+    function sourceKey() { return cloud.source ? cloud.source.driveId + '!' + cloud.source.itemId : ''; }
+
+    /* ---------- Đăng nhập ---------- */
+    async function ensureMsal() {
+      if (cloud.msal) return cloud.msal;
+      const cfg = getCfg();
+      if (!cfg.clientId) throw new Error('NO_CLIENT_ID');
+      if (!window.msal) throw new Error('Không tải được thư viện đăng nhập Microsoft (MSAL). Kiểm tra mạng.');
+      const inst = new msal.PublicClientApplication({
+        auth: { clientId: cfg.clientId, authority: cfg.authority, redirectUri: appBaseUrl() },
+        cache: { cacheLocation: 'localStorage' }
+      });
+      await inst.initialize();
+      const resp = await inst.handleRedirectPromise().catch(() => null);
+      if (resp && resp.account) inst.setActiveAccount(resp.account);
+      cloud.msal = inst;
+      cloud.account = inst.getActiveAccount() || inst.getAllAccounts()[0] || null;
+      if (cloud.account) inst.setActiveAccount(cloud.account);
+      return inst;
+    }
+
+    async function signIn() {
+      try {
+        const inst = await ensureMsal();
+        let resp;
+        try {
+          resp = await inst.loginPopup({ scopes: SCOPES, prompt: 'select_account' });
+        } catch (e) {
+          if (/popup_window_error|empty_window_error|popup/i.test(e.errorCode || e.message || '')) {
+            await inst.loginRedirect({ scopes: SCOPES, redirectStartPage: location.href });
+            return;
+          }
+          throw e;
+        }
+        cloud.account = resp.account;
+        inst.setActiveAccount(resp.account);
+        await afterSignIn();
+      } catch (e) {
+        handleCloudError(e);
+      }
+    }
+
+    async function signOut() {
+      openConfirm('Đăng xuất khỏi OneDrive? Dữ liệu vẫn giữ trên máy này nhưng sẽ không đồng bộ nữa.', async () => {
+        stopPolling();
+        const acc = cloud.account;
+        cloud.account = null; cloud.status = 'off';
+        lsSet(LS_SRC, null); lsSet(LS_BASE, null);
+        cloud.source = null; cloud.base = null; cloud.etag = null;
+        renderCloudBar();
+        try { if (cloud.msal && acc) await cloud.msal.logoutPopup({ account: acc }); } catch (e) {}
+        showToast('Đã đăng xuất OneDrive', '👋');
+      });
+    }
+
+    async function getToken() {
+      const inst = await ensureMsal();
+      if (!cloud.account) throw new Error('NOT_SIGNED_IN');
+      try {
+        const r = await inst.acquireTokenSilent({ scopes: SCOPES, account: cloud.account });
+        return r.accessToken;
+      } catch (e) {
+        const r = await inst.acquireTokenPopup({ scopes: SCOPES, account: cloud.account });
+        return r.accessToken;
+      }
+    }
+
+    async function graph(path, opts = {}) {
+      const token = await getToken();
+      const res = await fetch(path.startsWith('http') ? path : GRAPH + path, {
+        ...opts,
+        headers: { Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
+      });
+      if (!res.ok) {
+        let msg = '';
+        try { const j = await res.json(); msg = j.error?.message || ''; } catch (e) {}
+        const err = new Error(msg || ('HTTP ' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      if (res.status === 204) return null;
+      const ct = res.headers.get('content-type') || '';
+      return ct.includes('json') ? res.json() : res.text();
+    }
+
+    /* ---------- Nguồn dữ liệu ---------- */
+    function itemPath() { return `/drives/${cloud.source.driveId}/items/${cloud.source.itemId}`; }
+
+    async function afterSignIn() {
+      // Ưu tiên nguồn trong link ứng dụng (?d=&i=), rồi nguồn đã lưu, rồi file của chính mình.
+      const p = new URLSearchParams(location.search);
+      if (p.get('d') && p.get('i')) {
+        await useSource({ driveId: p.get('d'), itemId: p.get('i') }, true);
+        history.replaceState(null, '', appBaseUrl());
+        return;
+      }
+      const saved = lsGet(LS_SRC);
+      if (saved && saved.driveId) { await useSource(saved, false); return; }
+      await openOwnFile();
+    }
+
+    async function openOwnFile() {
+      setStatus('syncing');
+      let item = null;
+      try {
+        item = await graph(`/me/drive/root:/${DATA_FOLDER}/${DATA_FILE}`);
+      } catch (e) {
+        if (e.status !== 404) throw e;
+      }
+      if (!item) {
+        const body = JSON.stringify(fileBody(snapshot()), null, 1);
+        item = await graph(`/me/drive/root:/${DATA_FOLDER}/${DATA_FILE}:/content?@microsoft.graph.conflictBehavior=fail`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body
+        });
+        showToast('Đã tạo file dữ liệu trên OneDrive của bạn', '☁️');
+      }
+      await useSource({ driveId: item.parentReference.driveId, itemId: item.id }, true);
+    }
+
+    async function useSource(src, fresh) {
+      stopPolling();
+      const changing = sourceKey() !== src.driveId + '!' + src.itemId;
+      cloud.source = { driveId: src.driveId, itemId: src.itemId, name: src.name || '', owner: src.owner || '' };
+      setStatus('syncing');
+      const meta = await graph(itemPath() + '');
+      cloud.source.name = meta.name;
+      cloud.source.owner = meta.shared?.owner?.user?.displayName || meta.createdBy?.user?.displayName || '';
+      lsSet(LS_SRC, cloud.source);
+
+      const cached = lsGet(LS_BASE);
+      if (!fresh && !changing && cached && cached.key === sourceKey()) {
+        cloud.base = cached.data; cloud.etag = cached.etag;
+      } else {
+        cloud.base = null; cloud.etag = null;
+      }
+      const remote = await downloadData(meta);
+      if (cloud.base && hasLocalChanges()) {
+        applyData(mergeData(cloud.base, snapshot(), remote));   // giữ thay đổi chưa đồng bộ
+      } else {
+        applyData(remote);
+      }
+      setBase(remote, meta.eTag);
+      await detectReadOnly();
+      if (hasLocalChanges()) await pushNow(); else setStatus('synced');
+      startPolling();
+    }
+
+    async function detectReadOnly() {
+      cloud.readOnly = false;
+      try {
+        const perms = await graph(itemPath() + '/permissions');
+        const me = (cloud.account?.username || '').toLowerCase();
+        const mine = (perms.value || []).filter(p => {
+          const u = p.grantedToV2?.user || p.grantedTo?.user || {};
+          return (u.email || '').toLowerCase() === me;
+        });
+        if (mine.length && mine.every(p => (p.roles || []).every(r => r === 'read'))) cloud.readOnly = true;
+      } catch (e) {
+        // Người được chia sẻ có thể không xem được danh sách quyền: thử ghi sẽ biết.
+      }
+    }
+
+    async function downloadData(meta) {
+      const url = meta['@microsoft.graph.downloadUrl'];
+      let text;
+      if (url) {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (!r.ok) throw new Error('Không tải được file dữ liệu (HTTP ' + r.status + ')');
+        text = await r.text();
+      } else {
+        text = await graph(itemPath() + '/content');
+        if (typeof text !== 'string') text = JSON.stringify(text);
+      }
+      let j = {};
+      try { j = JSON.parse(text || '{}'); } catch (e) { throw new Error('File dữ liệu trên OneDrive bị lỗi định dạng JSON.'); }
+      const shifts = {};
+      Object.entries(j.shifts || {}).forEach(([k, v]) => { shifts[k] = normalizeShift(v); });
+      return { equipments: Array.isArray(j.equipments) ? j.equipments : [], shifts };
+    }
+
+    function fileBody(data) {
+      return {
+        app: 'Bang Ca Lam Viec Thiet Bi', version: 1,
+        updatedAt: new Date().toISOString(),
+        updatedBy: cloud.account?.name || cloud.account?.username || '',
+        equipments: data.equipments, shifts: data.shifts
+      };
+    }
+
+    /* ---------- Đồng bộ ---------- */
+    function schedulePush() {
+      if (!cloud.source || !cloud.account) return;
+      if (cloud.readOnly) {
+        setStatus('readonly');
+        showToast('Bạn chỉ có quyền XEM. Thay đổi không được lưu lên OneDrive.', '🔒');
+        return;
+      }
+      setStatus('pending');
+      clearTimeout(cloud.pushTimer);
+      cloud.pushTimer = setTimeout(() => pushNow(), 900);
+    }
+
+    async function pushNow(attempt = 0) {
+      if (!cloud.source || !cloud.account) return;
+      if (cloud.busy) { clearTimeout(cloud.pushTimer); cloud.pushTimer = setTimeout(() => pushNow(), 600); return; }
+      if (!hasLocalChanges()) { setStatus('synced'); return; }
+      cloud.busy = true;
+      setStatus('syncing');
+      try {
+        const local = snapshot();
+        const res = await graph(itemPath() + '/content', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', ...(cloud.etag ? { 'If-Match': cloud.etag } : {}) },
+          body: JSON.stringify(fileBody(local), null, 1)
+        });
+        setBase(local, res.eTag);
+        cloud.busy = false;
+        if (hasLocalChanges()) schedulePush(); else setStatus('synced');
+      } catch (e) {
+        cloud.busy = false;
+        if (e.status === 412 && attempt < 3) {         // người khác vừa lưu: tải về, gộp, lưu lại
+          await pullNow(true);
+          return pushNow(attempt + 1);
+        }
+        if (e.status === 403) {
+          cloud.readOnly = true;
+          setStatus('readonly');
+          showToast('Bạn chỉ có quyền XEM file này.', '🔒');
+          return;
+        }
+        handleCloudError(e);
+      }
+    }
+
+    async function pullNow(force = false) {
+      if (!cloud.source || !cloud.account || (cloud.busy && !force)) return;
+      cloud.busy = true;
+      try {
+        const meta = await graph(itemPath() + '');
+        if (meta.eTag !== cloud.etag) {
+          const remote = await downloadData(meta);
+          const local = snapshot();
+          const merged = cloud.base ? mergeData(cloud.base, local, remote) : remote;
+          if (!same(merged, local)) applyData(merged);
+          setBase(remote, meta.eTag);
+          if (!force) showToast('Đã cập nhật dữ liệu mới từ OneDrive', '🔄');
+        }
+        cloud.busy = false;
+        if (!force) { if (hasLocalChanges() && !cloud.readOnly) schedulePush(); else setStatus(cloud.readOnly ? 'readonly' : 'synced'); }
+      } catch (e) {
+        cloud.busy = false;
+        handleCloudError(e);
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      cloud.pollTimer = setInterval(() => { if (!document.hidden && !anyModalOpen()) pullNow(); }, POLL_MS);
+    }
+    function stopPolling() { clearInterval(cloud.pollTimer); cloud.pollTimer = null; }
+    function anyModalOpen() {
+      return ['equipmentModal', 'shiftModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function handleCloudError(e) {
+      console.error(e);
+      if (e && e.message === 'NO_CLIENT_ID') { openSettings(); return; }
+      if (e && /user_cancelled|interaction_in_progress/.test(e.errorCode || '')) { setStatus(cloud.source ? 'synced' : 'off'); return; }
+      let msg = e?.message || String(e);
+      if (e?.status === 404) msg = 'Không tìm thấy file dữ liệu, hoặc bạn chưa được chia sẻ quyền.';
+      if (e?.status === 401) msg = 'Phiên đăng nhập hết hạn. Hãy đăng nhập lại.';
+      if (e instanceof TypeError) msg = 'Mất kết nối mạng. Dữ liệu vẫn lưu trên máy, sẽ đồng bộ lại sau.';
+      cloud.error = msg;
+      setStatus('error');
+      showToast(msg, '⚠️');
+    }
+
+    /* ---------- Giao diện thanh OneDrive ---------- */
+    function setStatus(s) {
+      cloud.status = s;
+      if (s === 'synced') cloud.lastSync = new Date();
+      renderCloudBar();
+    }
+
+    function renderCloudBar() {
+      const $ = id => document.getElementById(id);
+      const signed = !!cloud.account;
+      const S = {
+        off: ['bg-slate-300', 'Chưa kết nối OneDrive: dữ liệu chỉ lưu trên trình duyệt này.'],
+        pending: ['bg-amber-400', 'Có thay đổi, đang chờ lưu...'],
+        syncing: ['bg-sky-500 animate-pulse', 'Đang đồng bộ với OneDrive...'],
+        synced: ['bg-emerald-500', 'Đã đồng bộ' + (cloud.lastSync ? ' lúc ' + cloud.lastSync.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '')],
+        readonly: ['bg-violet-500', 'Chế độ chỉ xem (không có quyền sửa)'],
+        error: ['bg-rose-500', 'Lỗi đồng bộ: ' + (cloud.error || '')]
+      }[cloud.status] || ['bg-slate-300', ''];
+      $('cloudDot').className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + S[0];
+      $('cloudStatusText').textContent = S[1];
+      const src = cloud.source;
+      $('cloudFileInfo').innerHTML = signed
+        ? `👤 <b>${escHtml(cloud.account.name || cloud.account.username)}</b>` +
+          (src ? ` • 📄 ${escHtml(src.name || DATA_FILE)}${src.owner ? ` (của ${escHtml(src.owner)})` : ''}` : '')
+        : 'Kết nối để lưu lên OneDrive và chia sẻ cho người khác cùng xem / nhập ca.';
+      $('btnCloudSignIn').classList.toggle('hidden', signed);
+      ['btnCloudShare', 'btnCloudSync', 'btnCloudSignOut', 'btnCloudMine'].forEach(id => $(id).classList.toggle('hidden', !signed));
+      $('btnCloudShare').classList.toggle('hidden', !signed || !src);
+      const footer = $('footerStorageNote');
+      if (footer) footer.textContent = signed && src
+        ? 'Dữ liệu lưu trên OneDrive và tự đồng bộ mỗi 20 giây • Xuất CSV chuẩn UTF-8 mở trực tiếp bằng Excel.'
+        : 'Dữ liệu đang lưu trên trình duyệt (localStorage) • Kết nối OneDrive để lưu trữ và chia sẻ.';
+    }
+
+    function showModal(id, on) {
+      const m = document.getElementById(id);
+      m.classList.toggle('hidden', !on);
+      m.classList.toggle('flex', on);
+    }
+
+    /* ---------- Cài đặt ---------- */
+    function openSettings() {
+      const cfg = getCfg();
+      document.getElementById('cfgClientId').value = cfg.clientId;
+      document.getElementById('cfgRedirect').textContent = appBaseUrl();
+      document.getElementById('cfgOpenLink').value = '';
+      showModal('settingsModal', true);
+    }
+
+    async function saveSettings() {
+      const clientId = document.getElementById('cfgClientId').value.trim();
+      if (clientId && !/^[0-9a-f-]{36}$/i.test(clientId)) { showToast('Client ID không đúng định dạng (GUID 36 ký tự)', '⚠️'); return; }
+      const old = getCfg().clientId;
+      lsSet(LS_CFG, { ...(lsGet(LS_CFG) || {}), clientId });
+      if (old !== clientId) { cloud.msal = null; cloud.account = null; }
+      const link = document.getElementById('cfgOpenLink').value.trim();
+      showModal('settingsModal', false);
+      if (link) await openSharedLink(link);
+      else showToast('Đã lưu cài đặt', '⚙️');
+      renderCloudBar();
+    }
+
+    // Mở file được chia sẻ: nhận "Link ứng dụng" (?d=&i=) hoặc link chia sẻ OneDrive.
+    async function openSharedLink(link) {
+      try {
+        let src = null;
+        try {
+          const u = new URL(link);
+          if (u.searchParams.get('d') && u.searchParams.get('i')) {
+            src = { driveId: u.searchParams.get('d'), itemId: u.searchParams.get('i') };
+            if (u.searchParams.get('cid')) lsSet(LS_CFG, { ...(lsGet(LS_CFG) || {}), clientId: u.searchParams.get('cid') });
+          }
+        } catch (e) { throw new Error('Link không hợp lệ'); }
+        if (!cloud.account) {
+          await ensureMsal();
+          if (!cloud.account) {
+            const r = await cloud.msal.loginPopup({ scopes: SCOPES, prompt: 'select_account' });
+            cloud.account = r.account; cloud.msal.setActiveAccount(r.account);
+          }
+        }
+        if (!src) {
+          const enc = 'u!' + btoa(unescape(encodeURIComponent(link))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+          const item = await graph(`/shares/${enc}/driveItem`);
+          src = { driveId: item.parentReference.driveId, itemId: item.id };
+        }
+        await useSource(src, true);
+        showToast('Đã mở dữ liệu được chia sẻ', '📂');
+      } catch (e) { handleCloudError(e); }
+    }
+
+    /* ---------- Chia sẻ ---------- */
+    function appLink() {
+      const p = new URLSearchParams({ d: cloud.source.driveId, i: cloud.source.itemId });
+      if (!DEFAULT_CLIENT_ID) p.set('cid', getCfg().clientId);
+      return appBaseUrl() + '?' + p.toString();
+    }
+
+    async function openShare() {
+      if (!cloud.source) return;
+      document.getElementById('shareAppLink').value = appLink();
+      document.getElementById('shareEmails').value = '';
+      showModal('shareModal', true);
+      await loadPermissions();
+    }
+
+    async function loadPermissions() {
+      const box = document.getElementById('sharePermList');
+      box.innerHTML = '<p class="text-xs text-slate-400">Đang tải danh sách...</p>';
+      try {
+        const perms = await graph(itemPath() + '/permissions');
+        const rows = (perms.value || []).map(p => {
+          const u = p.grantedToV2?.user || p.grantedTo?.user || p.grantedToV2?.siteUser || {};
+          const ids = (p.grantedToIdentitiesV2 || p.grantedToIdentities || []).map(x => x.user?.email || x.user?.displayName).filter(Boolean);
+          const who = u.email || u.displayName || ids.join(', ') || p.invitation?.email || (p.link ? 'Bất kỳ ai có link (' + (p.link.scope || '') + ')' : '?');
+          const roles = p.roles || [];
+          const isOwner = roles.includes('owner');
+          const roleLabel = isOwner ? 'Chủ sở hữu' : roles.includes('write') ? 'Được sửa' : 'Chỉ xem';
+          return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+              <div class="min-w-0"><p class="text-sm font-medium text-slate-700 truncate">${escHtml(who)}</p>
+              <p class="text-[11px] text-slate-500">${roleLabel}</p></div>
+              ${isOwner || p.inheritedFrom ? '' : `<button data-perm="${escHtml(p.id)}" class="text-xs font-semibold text-rose-600 hover:underline shrink-0">Gỡ quyền</button>`}
+            </div>`;
+        });
+        box.innerHTML = rows.join('') || '<p class="text-xs text-slate-400">Chưa chia sẻ cho ai.</p>';
+      } catch (e) {
+        box.innerHTML = '<p class="text-xs text-slate-500">Chỉ chủ sở hữu file mới xem được danh sách người được chia sẻ.</p>';
+      }
+    }
+
+    async function sendInvites() {
+      const emails = document.getElementById('shareEmails').value.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+      if (!emails.length) { showToast('Nhập ít nhất 1 email', '⚠️'); return; }
+      const bad = emails.filter(e => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+      if (bad.length) { showToast('Email không hợp lệ: ' + bad.join(', '), '⚠️'); return; }
+      const role = document.getElementById('shareRole').value;
+      const btn = document.getElementById('btnShareSend');
+      btn.disabled = true; btn.textContent = 'Đang gửi...';
+      try {
+        await graph(itemPath() + '/invite', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipients: emails.map(email => ({ email })),
+            requireSignIn: true, sendInvitation: true, roles: [role],
+            message: 'Mời bạn dùng Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị. Mở ứng dụng tại: ' + appLink()
+          })
+        });
+        showToast(`Đã chia sẻ cho ${emails.length} người`, '📨');
+        document.getElementById('shareEmails').value = '';
+        await loadPermissions();
+      } catch (e) {
+        handleCloudError(e);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Gửi lời mời';
+      }
+    }
+
+    async function removePermission(id) {
+      openConfirm('Gỡ quyền truy cập của người này?', async () => {
+        try { await graph(itemPath() + '/permissions/' + encodeURIComponent(id), { method: 'DELETE' }); showToast('Đã gỡ quyền', '🗑️'); }
+        catch (e) { handleCloudError(e); }
+        loadPermissions();
+      });
+    }
+
+    /* ---------- Gắn sự kiện & khởi động ---------- */
+    // Mọi lần lưu của bảng (thêm/sửa/xóa ca, xe) đều đẩy lên OneDrive.
+    const _saveLocal = saveAllData;
+    saveAllData = function () { _saveLocal(); schedulePush(); };
+
+    document.getElementById('btnCloudSignIn').addEventListener('click', signIn);
+    document.getElementById('btnCloudSignOut').addEventListener('click', signOut);
+    document.getElementById('btnCloudSync').addEventListener('click', () => { pullNow().then(() => { if (cloud.status !== 'error') showToast('Đã đồng bộ', '☁️'); }); });
+    document.getElementById('btnCloudShare').addEventListener('click', openShare);
+    document.getElementById('btnCloudMine').addEventListener('click', () => {
+      openConfirm('Chuyển sang file dữ liệu trên OneDrive của chính bạn?', () => openOwnFile().catch(handleCloudError));
+    });
+    document.getElementById('btnCloudSettings').addEventListener('click', openSettings);
+    document.getElementById('btnSettingsSave').addEventListener('click', saveSettings);
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => showModal(b.dataset.close, false)));
+    document.getElementById('btnShareSend').addEventListener('click', sendInvites);
+    document.getElementById('btnCopyAppLink').addEventListener('click', async () => {
+      const v = document.getElementById('shareAppLink');
+      try { await navigator.clipboard.writeText(v.value); } catch (e) { v.select(); document.execCommand('copy'); }
+      showToast('Đã copy link ứng dụng', '🔗');
+    });
+    document.getElementById('sharePermList').addEventListener('click', e => {
+      const b = e.target.closest('[data-perm]');
+      if (b) removePermission(b.dataset.perm);
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.source) pullNow(); });
+    window.addEventListener('online', () => { if (cloud.source) pushNow(); });
+
+    (async function bootCloud() {
+      renderCloudBar();
+      if (IS_AUTH_POPUP) return;
+      const p = new URLSearchParams(location.search);
+      if (p.get('cid')) lsSet(LS_CFG, { ...(lsGet(LS_CFG) || {}), clientId: p.get('cid') });
+      if (location.protocol === 'file:') {
+        document.getElementById('cloudFileInfo').textContent =
+          'Đang mở file trực tiếp từ máy (file://). Cần đưa trang lên một địa chỉ https để đăng nhập OneDrive (xem hướng dẫn).';
+        return;
+      }
+      if (!getCfg().clientId) return;
+      try {
+        await ensureMsal();
+        if (cloud.account) await afterSignIn();
+        else if (p.get('d')) showToast('Đăng nhập OneDrive để mở dữ liệu được chia sẻ', '🔑');
+        renderCloudBar();
+      } catch (e) { handleCloudError(e); }
+    })();
+  </script>
+</body>
+</html>

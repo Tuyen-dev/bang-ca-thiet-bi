@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị</title>
+  <title>Lịch xe (chỉ xem) • Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị</title>
+  <meta name="claude:search" content="Bảng đăng ký và kiểm soát ca làm việc của xe cẩu, trailer và thiết bị theo tháng. Mỗi ô là một ngày của một xe, ghi ca sáng/chiều, dự án, vị trí, người yêu cầu, giờ chuẩn 8 tiếng và tăng ca. Dữ liệu lưu online, nhiều người cùng xem và nhập. Giống bảng chấm công thiết bị hay lịch điều động xe." />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Thư viện đăng nhập Microsoft (MSAL) -->
-  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,6 +83,17 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] sm:text-xs font-medium text-slate-100">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span id="syncText">Đang tải dữ liệu...</span>
+        </span>
+        <button id="btnCopyViewLink" type="button" title="Copy link chỉ xem để gửi cho người khác"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition">
+          🔗 Copy link chỉ xem
+        </button>
+        <button id="btnBulkSchedule" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition">
+          📅 Đặt lịch nhiều ngày
+        </button>
         <button id="btnAddEquipment" type="button"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -110,51 +120,6 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-
-    <!-- THANH ONEDRIVE: LƯU TRỮ & CHIA SẺ -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="flex items-start gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
-            <p id="cloudStatusText" class="text-sm font-semibold text-slate-800 truncate">Chưa kết nối OneDrive</p>
-          </div>
-          <p id="cloudFileInfo" class="text-xs text-slate-500 mt-0.5 truncate"></p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="btnCloudSignIn" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-          ☁️ Kết nối OneDrive
-        </button>
-        <button id="btnCloudShare" type="button"
-          class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-xs sm:text-sm font-semibold transition">
-          👥 Chia sẻ
-        </button>
-        <button id="btnCloudSync" type="button" title="Tải dữ liệu mới nhất"
-          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
-          🔄 Đồng bộ
-        </button>
-        <button id="btnCloudMine" type="button" title="Mở file dữ liệu trên OneDrive của chính bạn"
-          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
-          📁 File của tôi
-        </button>
-        <button id="btnCloudSignOut" type="button"
-          class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
-          Đăng xuất
-        </button>
-        <button id="btnCloudSettings" type="button" title="Cài đặt / Mở link được chia sẻ"
-          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
-          ⚙️
-        </button>
-      </div>
-    </section>
-
 
     <!-- THANH ĐIỀU HƯỚNG THÁNG & BỘ LỌC -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
@@ -395,8 +360,8 @@
   </main>
 
   <!-- FOOTER -->
-  <footer id="footerStorageNote" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-500">
-    Dữ liệu lưu tự động trên trình duyệt (localStorage) • Xuất CSV chuẩn UTF-8 mở trực tiếp bằng Excel.
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-500">
+    Dữ liệu lưu online và cập nhật trực tiếp cho mọi người được chia sẻ • Xuất CSV chuẩn UTF-8 mở trực tiếp bằng Excel.
   </footer>
 
   <!-- MODAL 1: QUẢN LÝ XE / THIẾT BỊ (THÊM / SỬA) -->
@@ -663,6 +628,34 @@
           </p>
         </div>
 
+        <!-- Đặt lịch nhiều ngày / nhiều xe -->
+        <div class="rounded-xl border border-amber-300 bg-amber-50/60 p-3.5 space-y-3">
+          <p class="text-xs font-bold text-amber-800 uppercase">Đặt lịch nhiều ngày / nhiều xe</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="fFromDate" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Từ ngày</label>
+              <input id="fFromDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="fToDate" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Đến ngày</label>
+              <input id="fToDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="fSkipSunday" type="checkbox" class="w-4 h-4 accent-amber-600" /> Bỏ qua Chủ nhật
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="fOverwrite" type="checkbox" class="w-4 h-4 accent-amber-600" /> Ghi đè ca đã có
+            </label>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-600 uppercase mb-1">Áp dụng cho xe</p>
+            <div id="fEqList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <p id="bulkSummary" class="text-xs font-semibold text-amber-900"></p>
+        </div>
+
         <!-- Ghi chú công việc -->
         <div>
           <label for="fNote" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Ghi chú công việc</label>
@@ -697,7 +690,7 @@
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0 font-bold text-lg">!</div>
         <div>
-          <h4 class="text-base font-bold text-slate-900">Xác nhận</h4>
+          <h4 class="text-base font-bold text-slate-900">Xác nhận xóa</h4>
           <p id="confirmMessage" class="text-sm text-slate-600 mt-1">Bạn có chắc chắn muốn xóa thiết bị này không?</p>
         </div>
       </div>
@@ -708,79 +701,8 @@
         </button>
         <button id="btnConfirmOk" type="button"
           class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition">
-          Đồng ý
+          Xóa ngay
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CÀI ĐẶT ONEDRIVE / MỞ LINK CHIA SẺ -->
-  <div id="settingsModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden">
-      <div class="bg-navy-700 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="text-base font-bold">⚙️ Cài đặt OneDrive</h3>
-        <button type="button" data-close="settingsModal" class="text-slate-300 hover:text-white text-xl leading-none">×</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label for="cfgOpenLink" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mở dữ liệu được chia sẻ cho bạn</label>
-          <input id="cfgOpenLink" type="text" placeholder="Dán Link ứng dụng hoặc link chia sẻ OneDrive..."
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none" />
-          <p class="text-[11px] text-slate-500 mt-1">Người tạo bảng bấm “Chia sẻ” sẽ có link này để gửi cho bạn.</p>
-        </div>
-        <div class="pt-3 border-t border-slate-100">
-          <label for="cfgClientId" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Client ID (Application ID) của app Microsoft</label>
-          <input id="cfgClientId" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-navy-600 focus:outline-none" />
-          <p class="text-[11px] text-slate-500 mt-1">
-            Chỉ người quản trị cần làm 1 lần (đăng ký app miễn phí tại entra.microsoft.com, loại <b>Single-page application</b>).
-            Redirect URI cần khai báo: <code id="cfgRedirect" class="bg-slate-100 px-1 rounded break-all"></code>
-          </p>
-        </div>
-      </div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button type="button" data-close="settingsModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Hủy</button>
-        <button id="btnSettingsSave" type="button" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-sm font-bold">Lưu / Mở</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CHIA SẺ -->
-  <div id="shareModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden">
-      <div class="bg-navy-700 text-white px-5 py-4 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">👥 Chia sẻ bảng ca làm việc</h3>
-          <p class="text-xs text-slate-300">Người được mời đăng nhập bằng tài khoản Microsoft của họ</p>
-        </div>
-        <button type="button" data-close="shareModal" class="text-slate-300 hover:text-white text-xl leading-none">×</button>
-      </div>
-      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-        <div>
-          <label for="shareEmails" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Email người nhận (cách nhau bằng dấu phẩy)</label>
-          <textarea id="shareEmails" rows="2" placeholder="vd: an@congty.com, binh@outlook.com"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none"></textarea>
-          <div class="flex items-center gap-2 mt-2">
-            <select id="shareRole" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none">
-              <option value="write">Được sửa (nhập ca)</option>
-              <option value="read">Chỉ xem</option>
-            </select>
-            <button id="btnShareSend" type="button" class="flex-1 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold disabled:opacity-60">Gửi lời mời</button>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1">Microsoft sẽ gửi email mời kèm Link ứng dụng bên dưới.</p>
-        </div>
-        <div class="pt-3 border-t border-slate-100">
-          <label for="shareAppLink" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Link ứng dụng (gửi qua Zalo / email)</label>
-          <div class="flex gap-2">
-            <input id="shareAppLink" type="text" readonly class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono" />
-            <button id="btnCopyAppLink" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Copy</button>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1">Link chỉ mở được với người đã được mời ở trên.</p>
-        </div>
-        <div class="pt-3 border-t border-slate-100">
-          <p class="text-[11px] font-bold text-slate-500 uppercase mb-1">Đang có quyền truy cập</p>
-          <div id="sharePermList"></div>
-        </div>
       </div>
     </div>
   </div>
@@ -966,27 +888,9 @@
     }
 
     function loadData() {
-      try {
-        const rawEq = localStorage.getItem(STORAGE_KEY_EQ);
-        state.equipments = rawEq ? JSON.parse(rawEq) : DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
-        if (!Array.isArray(state.equipments) || state.equipments.length === 0) {
-          state.equipments = DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
-        }
-      } catch (e) {
-        state.equipments = DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
-      }
-
-      try {
-        const rawShifts = localStorage.getItem(STORAGE_KEY_SHIFTS);
-        const parsed = rawShifts ? JSON.parse(rawShifts) : getSampleShifts();
-        state.shifts = {};
-        Object.entries(parsed).forEach(([k, v]) => {
-          state.shifts[k] = normalizeShift(v);
-        });
-      } catch (e) {
-        state.shifts = getSampleShifts();
-      }
-      saveAllData();
+      // Dữ liệu được tải từ lưu trữ online (mục 9), bắt đầu với bảng trống.
+      state.equipments = [];
+      state.shifts = {};
     }
 
     function saveAllData() {
@@ -1734,6 +1638,17 @@
       document.getElementById('fLunchBreak').checked = existing ? !!existing.lunchBreak : true;
       document.getElementById('fNote').value = existing?.note || '';
 
+      document.getElementById('fFromDate').value = dateStr;
+      document.getElementById('fToDate').value = dateStr;
+      document.getElementById('fSkipSunday').checked = false;
+      document.getElementById('fOverwrite').checked = false;
+      document.getElementById('fEqList').innerHTML = state.equipments.map(e => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" class="w-4 h-4 accent-navy-700" data-bulk-eq="${e.id}" ${e.id === equipmentId ? 'checked' : ''} />
+          ${e.name}${e.plate ? ` <span class="text-slate-500 font-mono">${e.plate}</span>` : ''}
+        </label>`).join('');
+      updateBulkSummary();
+
       toggleOtherLocationFields();
       toggleTimeFieldsByStatus();
 
@@ -1779,8 +1694,58 @@
     document.getElementById('fLunchBreak').addEventListener('change', () => { isManualOtEdited = false; recalculateModalHours(); });
     document.getElementById('fManualOt').addEventListener('input', () => { isManualOtEdited = true; recalculateModalHours(); });
 
+    // Danh sách ngày trong khoảng Từ ngày → Đến ngày (tối đa 92 ngày)
+    function getBulkDates() {
+      const from = document.getElementById('fFromDate').value;
+      const to = document.getElementById('fToDate').value || from;
+      if (!from) return [];
+      const [y1, m1, d1] = from.split('-').map(Number);
+      const [y2, m2, d2] = to.split('-').map(Number);
+      const cur = new Date(y1, m1 - 1, d1), end = new Date(y2, m2 - 1, d2);
+      const skipSun = document.getElementById('fSkipSunday').checked;
+      const out = [];
+      while (cur <= end && out.length < 93) {
+        if (!(skipSun && cur.getDay() === 0)) out.push(formatDateKey(cur.getFullYear(), cur.getMonth() + 1, cur.getDate()));
+        cur.setDate(cur.getDate() + 1);
+      }
+      return out;
+    }
+    function getBulkEquipments() {
+      return [...document.querySelectorAll('[data-bulk-eq]:checked')].map(c => c.dataset.bulkEq);
+    }
+    function isSingleCell(dates, eqs) {
+      return dates.length === 1 && eqs.length === 1 && dates[0] === activeCell.dateStr && eqs[0] === activeCell.equipmentId;
+    }
+    function updateBulkSummary() {
+      const dates = getBulkDates(), eqs = getBulkEquipments();
+      const el = document.getElementById('bulkSummary');
+      if (!dates.length || !eqs.length) { el.textContent = 'Chọn ít nhất 1 ngày và 1 xe.'; return; }
+      if (isSingleCell(dates, eqs)) { el.textContent = 'Lưu 1 ca cho ô đang chọn.'; return; }
+      const overwrite = document.getElementById('fOverwrite').checked;
+      let exist = 0;
+      dates.forEach(d => eqs.forEach(id => { if (state.shifts[`${d}|${id}`]) exist++; }));
+      const total = dates.length * eqs.length;
+      el.textContent = `Sẽ lưu ${overwrite ? total : total - exist} ca (${dates.length} ngày × ${eqs.length} xe)` +
+        (exist ? (overwrite ? `, ghi đè ${exist} ca đã có.` : `, bỏ qua ${exist} ca đã có.`) : '.');
+    }
+    ['fFromDate', 'fToDate', 'fSkipSunday', 'fOverwrite'].forEach(id => document.getElementById(id).addEventListener('change', updateBulkSummary));
+    document.getElementById('fEqList').addEventListener('change', updateBulkSummary);
+    document.getElementById('btnBulkSchedule').addEventListener('click', () => {
+      if (!state.equipments.length) { showToast('Chưa có xe nào. Hãy thêm xe trước.', '⚠️'); return; }
+      const now = new Date();
+      const inMonth = now.getFullYear() === state.year && now.getMonth() + 1 === state.month;
+      const dateStr = formatDateKey(state.year, state.month, inMonth ? now.getDate() : 1);
+      openShiftModal(dateStr, state.equipments[0].id);
+      document.getElementById('modalSubtitle').textContent = 'Đặt lịch nhiều ngày • chọn khoảng ngày và các xe bên dưới';
+      document.getElementById('modalDriverInfo').textContent = '';
+    });
+
     document.getElementById('shiftForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const bulkDates = getBulkDates();
+      const bulkEqs = getBulkEquipments();
+      if (!bulkDates.length) { showToast('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc!', '⚠️'); return; }
+      if (!bulkEqs.length) { showToast('Chọn ít nhất 1 xe!', '⚠️'); return; }
       const key = `${activeCell.dateStr}|${activeCell.equipmentId}`;
       const status = fStatus.value;
       const isSplit = getSplitMode() === 'split';
@@ -1818,7 +1783,7 @@
       const otHours = status === 'active' ? Math.max(0, Number(document.getElementById('fManualOt').value) || 0) : 0;
       const stdHours = status === 'active' ? calc.stdHours : 0;
 
-      state.shifts[key] = {
+      const shiftData = {
         status,
         isSplit,
         am,
@@ -1832,10 +1797,27 @@
         note: document.getElementById('fNote').value.trim()
       };
 
+      if (isSingleCell(bulkDates, bulkEqs)) {
+        state.shifts[key] = shiftData;
+        saveAllData();
+        renderAll();
+        closeShiftModal();
+        showToast('Đã lưu ca làm việc thành công!');
+        return;
+      }
+
+      const overwrite = document.getElementById('fOverwrite').checked;
+      let saved = 0, skipped = 0;
+      bulkDates.forEach(d => bulkEqs.forEach(id => {
+        const k = `${d}|${id}`;
+        if (state.shifts[k] && !overwrite) { skipped++; return; }
+        state.shifts[k] = JSON.parse(JSON.stringify(shiftData));
+        saved++;
+      }));
       saveAllData();
       renderAll();
       closeShiftModal();
-      showToast('Đã lưu ca làm việc thành công!');
+      showToast(`Đã lưu ${saved} ca` + (skipped ? `, bỏ qua ${skipped} ca đã có` : '') + '!', '📅');
     });
 
     document.getElementById('btnDeleteShift').addEventListener('click', () => {
@@ -1898,6 +1880,7 @@
     });
 
     document.getElementById('btnResetDemo').addEventListener('click', () => {
+      if (typeof sync !== 'undefined' && !sync.ready) { showToast('Đang tải dữ liệu, thử lại sau giây lát', '⏳'); return; }
       openConfirm('Khôi phục danh sách 4 xe mặc định và dữ liệu mẫu Tháng 12/2026?', () => {
         state.equipments = DEFAULT_EQUIPMENTS.map(e => ({ ...e }));
         state.shifts = { ...state.shifts, ...getSampleShifts() };
@@ -1913,7 +1896,7 @@
       return `"${String(val ?? '').replace(/"/g, '""')}"`;
     }
 
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
+    function buildCsv() {
       const monthPrefix = `${state.year}-${pad2(state.month)}-`;
       const headers = [
         'Ngày', 'Loại xe', 'Biển số', 'Tên tài xế', 'SĐT liên hệ',
@@ -1929,7 +1912,7 @@
 
       if (keys.length === 0) {
         showToast('Tháng này chưa có ca nào để xuất CSV!', '⚠️');
-        return;
+        return null;
       }
 
       keys.forEach(key => {
@@ -1961,18 +1944,8 @@
         ].map(csvEscape).join(','));
       });
 
-      const csvContent = '\uFEFF' + rows.join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Bang_Ca_Thiet_Bi_SangChieu_T${pad2(state.month)}_${state.year}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Đã xuất file CSV Tháng ${state.month}/${state.year}!`, '📥');
-    });
+      return '\uFEFF' + rows.join('\r\n');
+    }
 
     /*************************************************************************
      * 8. KHỞI TẠO
@@ -1984,583 +1957,66 @@
 
   <script>
     /*************************************************************************
-     * 9. ĐỒNG BỘ ONEDRIVE (Microsoft Graph + MSAL)
-     *    - Dữ liệu lưu trong 1 file JSON trên OneDrive của người tạo.
-     *    - Chia sẻ: mời email (quyền sửa / chỉ xem) và gửi "Link ứng dụng".
-     *    - Nhiều người sửa cùng lúc: gộp thay đổi theo từng ca / từng xe.
+     * TRANG XEM CÔNG KHAI (chỉ xem, không cần đăng nhập)
+     * Dữ liệu là bản sao từ app gốc, lưu trong data.json, tự tải lại mỗi 5 phút.
      *************************************************************************/
-    // Điền Client ID (Application ID) của app đăng ký trên Microsoft Entra vào đây
-    // để người dùng khác không phải nhập. Để trống thì nhập trong nút ⚙ Cài đặt.
-    const DEFAULT_CLIENT_ID = '';
-    const DEFAULT_AUTHORITY = 'https://login.microsoftonline.com/common';
-    const GRAPH = 'https://graph.microsoft.com/v1.0';
-    const SCOPES = ['User.Read', 'Files.ReadWrite.All'];
-    const DATA_FOLDER = 'BangCaThietBi';
-    const DATA_FILE = 'du-lieu-ca-thiet-bi.json';
-    const LS_CFG = 'shiftlog_cloud_cfg_v1';      // { clientId, authority }
-    const LS_SRC = 'shiftlog_cloud_source_v1';   // { driveId, itemId, name, owner }
-    const LS_BASE = 'shiftlog_cloud_base_v1';    // { etag, data }
-    const POLL_MS = 20000;
-
-    const cloud = {
-      msal: null, account: null, source: null,
-      base: null, etag: null,
-      readOnly: false, busy: false, pushTimer: null, pollTimer: null,
-      status: 'off', lastSync: null, error: ''
+    function clean(v) {
+      if (typeof v === 'string') return v.replace(/</g, '‹').replace(/>/g, '›');
+      if (Array.isArray(v)) return v.map(clean);
+      if (v && typeof v === 'object') { const o = {}; Object.entries(v).forEach(([k, x]) => { o[k] = clean(x); }); return o; }
+      return v;
+    }
+    const ID_OK = /^[A-Za-z0-9_.:@+-]{1,120}$/;
+    const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
+    openShiftModal = function () {};
+    openEquipmentModal = function () {};
+    saveAllData = function () {};
+    ['btnAddEquipment', 'btnResetDemo', 'btnBulkSchedule', 'btnCopyViewLink'].forEach(id => document.getElementById(id)?.remove());
+    const _renderAll = renderAll;
+    renderAll = function () {
+      _renderAll();
+      document.querySelectorAll('[data-edit-eq],[data-del-eq]').forEach(b => b.remove());
+      document.querySelectorAll('[data-date][data-eq]').forEach(b => { b.style.cursor = 'default'; });
     };
-
-    // Cửa sổ popup đăng nhập quay về chính trang này: không chạy gì thêm.
-    const IS_AUTH_POPUP = !!(window.opener && window.opener !== window &&
-      /(code|error)=/.test(location.hash + location.search));
-
-    function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-    function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-    function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    function appBaseUrl() { return location.origin + location.pathname; }
-
-    function getCfg() {
-      const c = lsGet(LS_CFG) || {};
-      return { clientId: (c.clientId || DEFAULT_CLIENT_ID || '').trim(), authority: c.authority || DEFAULT_AUTHORITY };
+    function setStatus(kind, text) {
+      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full shrink-0 ' + (kind === 'ok' ? 'bg-emerald-400' : kind === 'err' ? 'bg-rose-400' : 'bg-sky-400 animate-pulse');
+      document.getElementById('syncText').textContent = text;
     }
-
-    /* ---------- Gộp dữ liệu (3 chiều: gốc / máy này / OneDrive) ---------- */
-    function snapshot() {
-      return JSON.parse(JSON.stringify({ equipments: state.equipments, shifts: state.shifts }));
-    }
-    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-    function mergeMap(base, local, remote) {
-      const out = { ...remote };
-      new Set([...Object.keys(base), ...Object.keys(local)]).forEach(k => {
-        if (!same(base[k], local[k])) {
-          if (local[k] === undefined) delete out[k]; else out[k] = local[k];
-        }
-      });
-      return out;
-    }
-    function toMap(arr) { const m = {}; (arr || []).forEach(e => { if (e && e.id) m[e.id] = e; }); return m; }
-    function mergeData(base, local, remote) {
-      base = base || { equipments: [], shifts: {} };
-      const eqMap = mergeMap(toMap(base.equipments), toMap(local.equipments), toMap(remote.equipments));
-      const order = [];
-      (remote.equipments || []).forEach(e => { if (eqMap[e.id] && !order.includes(e.id)) order.push(e.id); });
-      (local.equipments || []).forEach(e => { if (eqMap[e.id] && !order.includes(e.id)) order.push(e.id); });
-      return {
-        equipments: order.map(id => eqMap[id]),
-        shifts: mergeMap(base.shifts || {}, local.shifts || {}, remote.shifts || {})
-      };
-    }
-    function hasLocalChanges() { return !cloud.base || !same(cloud.base, snapshot()); }
-
-    function applyData(data) {
-      const sel = { year: state.year, month: state.month };
-      state.equipments = Array.isArray(data.equipments) ? data.equipments : [];
-      state.shifts = {};
-      Object.entries(data.shifts || {}).forEach(([k, v]) => { state.shifts[k] = normalizeShift(v); });
-      Object.assign(state, sel);
-      writeLocalCache();
-      renderAll();
-    }
-    function writeLocalCache() {
-      try {
-        localStorage.setItem(STORAGE_KEY_EQ, JSON.stringify(state.equipments));
-        localStorage.setItem(STORAGE_KEY_SHIFTS, JSON.stringify(state.shifts));
-      } catch (e) {}
-    }
-    function setBase(data, etag) {
-      cloud.base = JSON.parse(JSON.stringify(data));
-      cloud.etag = etag;
-      lsSet(LS_BASE, { etag, data: cloud.base, key: sourceKey() });
-    }
-    function sourceKey() { return cloud.source ? cloud.source.driveId + '!' + cloud.source.itemId : ''; }
-
-    /* ---------- Đăng nhập ---------- */
-    async function ensureMsal() {
-      if (cloud.msal) return cloud.msal;
-      const cfg = getCfg();
-      if (!cfg.clientId) throw new Error('NO_CLIENT_ID');
-      if (!window.msal) throw new Error('Không tải được thư viện đăng nhập Microsoft (MSAL). Kiểm tra mạng.');
-      const inst = new msal.PublicClientApplication({
-        auth: { clientId: cfg.clientId, authority: cfg.authority, redirectUri: appBaseUrl() },
-        cache: { cacheLocation: 'localStorage' }
-      });
-      await inst.initialize();
-      const resp = await inst.handleRedirectPromise().catch(() => null);
-      if (resp && resp.account) inst.setActiveAccount(resp.account);
-      cloud.msal = inst;
-      cloud.account = inst.getActiveAccount() || inst.getAllAccounts()[0] || null;
-      if (cloud.account) inst.setActiveAccount(cloud.account);
-      return inst;
-    }
-
-    async function signIn() {
-      try {
-        const inst = await ensureMsal();
-        let resp;
-        try {
-          resp = await inst.loginPopup({ scopes: SCOPES, prompt: 'select_account' });
-        } catch (e) {
-          if (/popup_window_error|empty_window_error|popup/i.test(e.errorCode || e.message || '')) {
-            await inst.loginRedirect({ scopes: SCOPES, redirectStartPage: location.href });
-            return;
-          }
-          throw e;
-        }
-        cloud.account = resp.account;
-        inst.setActiveAccount(resp.account);
-        await afterSignIn();
-      } catch (e) {
-        handleCloudError(e);
-      }
-    }
-
-    async function signOut() {
-      openConfirm('Đăng xuất khỏi OneDrive? Dữ liệu vẫn giữ trên máy này nhưng sẽ không đồng bộ nữa.', async () => {
-        stopPolling();
-        const acc = cloud.account;
-        cloud.account = null; cloud.status = 'off';
-        lsSet(LS_SRC, null); lsSet(LS_BASE, null);
-        cloud.source = null; cloud.base = null; cloud.etag = null;
-        renderCloudBar();
-        try { if (cloud.msal && acc) await cloud.msal.logoutPopup({ account: acc }); } catch (e) {}
-        showToast('Đã đăng xuất OneDrive', '👋');
-      });
-    }
-
-    async function getToken() {
-      const inst = await ensureMsal();
-      if (!cloud.account) throw new Error('NOT_SIGNED_IN');
-      try {
-        const r = await inst.acquireTokenSilent({ scopes: SCOPES, account: cloud.account });
-        return r.accessToken;
-      } catch (e) {
-        const r = await inst.acquireTokenPopup({ scopes: SCOPES, account: cloud.account });
-        return r.accessToken;
-      }
-    }
-
-    async function graph(path, opts = {}) {
-      const token = await getToken();
-      const res = await fetch(path.startsWith('http') ? path : GRAPH + path, {
-        ...opts,
-        headers: { Authorization: 'Bearer ' + token, ...(opts.headers || {}) }
-      });
-      if (!res.ok) {
-        let msg = '';
-        try { const j = await res.json(); msg = j.error?.message || ''; } catch (e) {}
-        const err = new Error(msg || ('HTTP ' + res.status));
-        err.status = res.status;
-        throw err;
-      }
-      if (res.status === 204) return null;
-      const ct = res.headers.get('content-type') || '';
-      return ct.includes('json') ? res.json() : res.text();
-    }
-
-    /* ---------- Nguồn dữ liệu ---------- */
-    function itemPath() { return `/drives/${cloud.source.driveId}/items/${cloud.source.itemId}`; }
-
-    async function afterSignIn() {
-      // Ưu tiên nguồn trong link ứng dụng (?d=&i=), rồi nguồn đã lưu, rồi file của chính mình.
-      const p = new URLSearchParams(location.search);
-      if (p.get('d') && p.get('i')) {
-        await useSource({ driveId: p.get('d'), itemId: p.get('i') }, true);
-        history.replaceState(null, '', appBaseUrl());
-        return;
-      }
-      const saved = lsGet(LS_SRC);
-      if (saved && saved.driveId) { await useSource(saved, false); return; }
-      await openOwnFile();
-    }
-
-    async function openOwnFile() {
-      setStatus('syncing');
-      let item = null;
-      try {
-        item = await graph(`/me/drive/root:/${DATA_FOLDER}/${DATA_FILE}`);
-      } catch (e) {
-        if (e.status !== 404) throw e;
-      }
-      if (!item) {
-        const body = JSON.stringify(fileBody(snapshot()), null, 1);
-        item = await graph(`/me/drive/root:/${DATA_FOLDER}/${DATA_FILE}:/content?@microsoft.graph.conflictBehavior=fail`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body
-        });
-        showToast('Đã tạo file dữ liệu trên OneDrive của bạn', '☁️');
-      }
-      await useSource({ driveId: item.parentReference.driveId, itemId: item.id }, true);
-    }
-
-    async function useSource(src, fresh) {
-      stopPolling();
-      const changing = sourceKey() !== src.driveId + '!' + src.itemId;
-      cloud.source = { driveId: src.driveId, itemId: src.itemId, name: src.name || '', owner: src.owner || '' };
-      setStatus('syncing');
-      const meta = await graph(itemPath() + '');
-      cloud.source.name = meta.name;
-      cloud.source.owner = meta.shared?.owner?.user?.displayName || meta.createdBy?.user?.displayName || '';
-      lsSet(LS_SRC, cloud.source);
-
-      const cached = lsGet(LS_BASE);
-      if (!fresh && !changing && cached && cached.key === sourceKey()) {
-        cloud.base = cached.data; cloud.etag = cached.etag;
-      } else {
-        cloud.base = null; cloud.etag = null;
-      }
-      const remote = await downloadData(meta);
-      if (cloud.base && hasLocalChanges()) {
-        applyData(mergeData(cloud.base, snapshot(), remote));   // giữ thay đổi chưa đồng bộ
-      } else {
-        applyData(remote);
-      }
-      setBase(remote, meta.eTag);
-      await detectReadOnly();
-      if (hasLocalChanges()) await pushNow(); else setStatus('synced');
-      startPolling();
-    }
-
-    async function detectReadOnly() {
-      cloud.readOnly = false;
-      try {
-        const perms = await graph(itemPath() + '/permissions');
-        const me = (cloud.account?.username || '').toLowerCase();
-        const mine = (perms.value || []).filter(p => {
-          const u = p.grantedToV2?.user || p.grantedTo?.user || {};
-          return (u.email || '').toLowerCase() === me;
-        });
-        if (mine.length && mine.every(p => (p.roles || []).every(r => r === 'read'))) cloud.readOnly = true;
-      } catch (e) {
-        // Người được chia sẻ có thể không xem được danh sách quyền: thử ghi sẽ biết.
-      }
-    }
-
-    async function downloadData(meta) {
-      const url = meta['@microsoft.graph.downloadUrl'];
-      let text;
-      if (url) {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (!r.ok) throw new Error('Không tải được file dữ liệu (HTTP ' + r.status + ')');
-        text = await r.text();
-      } else {
-        text = await graph(itemPath() + '/content');
-        if (typeof text !== 'string') text = JSON.stringify(text);
-      }
-      let j = {};
-      try { j = JSON.parse(text || '{}'); } catch (e) { throw new Error('File dữ liệu trên OneDrive bị lỗi định dạng JSON.'); }
-      const shifts = {};
-      Object.entries(j.shifts || {}).forEach(([k, v]) => { shifts[k] = normalizeShift(v); });
-      return { equipments: Array.isArray(j.equipments) ? j.equipments : [], shifts };
-    }
-
-    function fileBody(data) {
-      return {
-        app: 'Bang Ca Lam Viec Thiet Bi', version: 1,
-        updatedAt: new Date().toISOString(),
-        updatedBy: cloud.account?.name || cloud.account?.username || '',
-        equipments: data.equipments, shifts: data.shifts
-      };
-    }
-
-    /* ---------- Đồng bộ ---------- */
-    function schedulePush() {
-      if (!cloud.source || !cloud.account) return;
-      if (cloud.readOnly) {
-        setStatus('readonly');
-        showToast('Bạn chỉ có quyền XEM. Thay đổi không được lưu lên OneDrive.', '🔒');
-        return;
-      }
-      setStatus('pending');
-      clearTimeout(cloud.pushTimer);
-      cloud.pushTimer = setTimeout(() => pushNow(), 900);
-    }
-
-    async function pushNow(attempt = 0) {
-      if (!cloud.source || !cloud.account) return;
-      if (cloud.busy) { clearTimeout(cloud.pushTimer); cloud.pushTimer = setTimeout(() => pushNow(), 600); return; }
-      if (!hasLocalChanges()) { setStatus('synced'); return; }
-      cloud.busy = true;
-      setStatus('syncing');
-      try {
-        const local = snapshot();
-        const res = await graph(itemPath() + '/content', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', ...(cloud.etag ? { 'If-Match': cloud.etag } : {}) },
-          body: JSON.stringify(fileBody(local), null, 1)
-        });
-        setBase(local, res.eTag);
-        cloud.busy = false;
-        if (hasLocalChanges()) schedulePush(); else setStatus('synced');
-      } catch (e) {
-        cloud.busy = false;
-        if (e.status === 412 && attempt < 3) {         // người khác vừa lưu: tải về, gộp, lưu lại
-          await pullNow(true);
-          return pushNow(attempt + 1);
-        }
-        if (e.status === 403) {
-          cloud.readOnly = true;
-          setStatus('readonly');
-          showToast('Bạn chỉ có quyền XEM file này.', '🔒');
-          return;
-        }
-        handleCloudError(e);
-      }
-    }
-
-    async function pullNow(force = false) {
-      if (!cloud.source || !cloud.account || (cloud.busy && !force)) return;
-      cloud.busy = true;
-      try {
-        const meta = await graph(itemPath() + '');
-        if (meta.eTag !== cloud.etag) {
-          const remote = await downloadData(meta);
-          const local = snapshot();
-          const merged = cloud.base ? mergeData(cloud.base, local, remote) : remote;
-          if (!same(merged, local)) applyData(merged);
-          setBase(remote, meta.eTag);
-          if (!force) showToast('Đã cập nhật dữ liệu mới từ OneDrive', '🔄');
-        }
-        cloud.busy = false;
-        if (!force) { if (hasLocalChanges() && !cloud.readOnly) schedulePush(); else setStatus(cloud.readOnly ? 'readonly' : 'synced'); }
-      } catch (e) {
-        cloud.busy = false;
-        handleCloudError(e);
-      }
-    }
-
-    function startPolling() {
-      stopPolling();
-      cloud.pollTimer = setInterval(() => { if (!document.hidden && !anyModalOpen()) pullNow(); }, POLL_MS);
-    }
-    function stopPolling() { clearInterval(cloud.pollTimer); cloud.pollTimer = null; }
-    function anyModalOpen() {
-      return ['equipmentModal', 'shiftModal'].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-      });
-    }
-
-    function handleCloudError(e) {
-      console.error(e);
-      if (e && e.message === 'NO_CLIENT_ID') { openSettings(); return; }
-      if (e && /user_cancelled|interaction_in_progress/.test(e.errorCode || '')) { setStatus(cloud.source ? 'synced' : 'off'); return; }
-      let msg = e?.message || String(e);
-      if (e?.status === 404) msg = 'Không tìm thấy file dữ liệu, hoặc bạn chưa được chia sẻ quyền.';
-      if (e?.status === 401) msg = 'Phiên đăng nhập hết hạn. Hãy đăng nhập lại.';
-      if (e instanceof TypeError) msg = 'Mất kết nối mạng. Dữ liệu vẫn lưu trên máy, sẽ đồng bộ lại sau.';
-      cloud.error = msg;
-      setStatus('error');
-      showToast(msg, '⚠️');
-    }
-
-    /* ---------- Giao diện thanh OneDrive ---------- */
-    function setStatus(s) {
-      cloud.status = s;
-      if (s === 'synced') cloud.lastSync = new Date();
-      renderCloudBar();
-    }
-
-    function renderCloudBar() {
-      const $ = id => document.getElementById(id);
-      const signed = !!cloud.account;
-      const S = {
-        off: ['bg-slate-300', 'Chưa kết nối OneDrive: dữ liệu chỉ lưu trên trình duyệt này.'],
-        pending: ['bg-amber-400', 'Có thay đổi, đang chờ lưu...'],
-        syncing: ['bg-sky-500 animate-pulse', 'Đang đồng bộ với OneDrive...'],
-        synced: ['bg-emerald-500', 'Đã đồng bộ' + (cloud.lastSync ? ' lúc ' + cloud.lastSync.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '')],
-        readonly: ['bg-violet-500', 'Chế độ chỉ xem (không có quyền sửa)'],
-        error: ['bg-rose-500', 'Lỗi đồng bộ: ' + (cloud.error || '')]
-      }[cloud.status] || ['bg-slate-300', ''];
-      $('cloudDot').className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + S[0];
-      $('cloudStatusText').textContent = S[1];
-      const src = cloud.source;
-      $('cloudFileInfo').innerHTML = signed
-        ? `👤 <b>${escHtml(cloud.account.name || cloud.account.username)}</b>` +
-          (src ? ` • 📄 ${escHtml(src.name || DATA_FILE)}${src.owner ? ` (của ${escHtml(src.owner)})` : ''}` : '')
-        : 'Kết nối để lưu lên OneDrive và chia sẻ cho người khác cùng xem / nhập ca.';
-      $('btnCloudSignIn').classList.toggle('hidden', signed);
-      ['btnCloudShare', 'btnCloudSync', 'btnCloudSignOut', 'btnCloudMine'].forEach(id => $(id).classList.toggle('hidden', !signed));
-      $('btnCloudShare').classList.toggle('hidden', !signed || !src);
-      const footer = $('footerStorageNote');
-      if (footer) footer.textContent = signed && src
-        ? 'Dữ liệu lưu trên OneDrive và tự đồng bộ mỗi 20 giây • Xuất CSV chuẩn UTF-8 mở trực tiếp bằng Excel.'
-        : 'Dữ liệu đang lưu trên trình duyệt (localStorage) • Kết nối OneDrive để lưu trữ và chia sẻ.';
-    }
-
-    function showModal(id, on) {
-      const m = document.getElementById(id);
-      m.classList.toggle('hidden', !on);
-      m.classList.toggle('flex', on);
-    }
-
-    /* ---------- Cài đặt ---------- */
-    function openSettings() {
-      const cfg = getCfg();
-      document.getElementById('cfgClientId').value = cfg.clientId;
-      document.getElementById('cfgRedirect').textContent = appBaseUrl();
-      document.getElementById('cfgOpenLink').value = '';
-      showModal('settingsModal', true);
-    }
-
-    async function saveSettings() {
-      const clientId = document.getElementById('cfgClientId').value.trim();
-      if (clientId && !/^[0-9a-f-]{36}$/i.test(clientId)) { showToast('Client ID không đúng định dạng (GUID 36 ký tự)', '⚠️'); return; }
-      const old = getCfg().clientId;
-      lsSet(LS_CFG, { ...(lsGet(LS_CFG) || {}), clientId });
-      if (old !== clientId) { cloud.msal = null; cloud.account = null; }
-      const link = document.getElementById('cfgOpenLink').value.trim();
-      showModal('settingsModal', false);
-      if (link) await openSharedLink(link);
-      else showToast('Đã lưu cài đặt', '⚙️');
-      renderCloudBar();
-    }
-
-    // Mở file được chia sẻ: nhận "Link ứng dụng" (?d=&i=) hoặc link chia sẻ OneDrive.
-    async function openSharedLink(link) {
-      try {
-        let src = null;
-        try {
-          const u = new URL(link);
-          if (u.searchParams.get('d') && u.searchParams.get('i')) {
-            src = { driveId: u.searchParams.get('d'), itemId: u.searchParams.get('i') };
-            if (u.searchParams.get('cid')) lsSet(LS_CFG, { ...(lsGet(LS_CFG) || {}), clientId: u.searchParams.get('cid') });
-          }
-        } catch (e) { throw new Error('Link không hợp lệ'); }
-        if (!cloud.account) {
-          await ensureMsal();
-          if (!cloud.account) {
-            const r = await cloud.msal.loginPopup({ scopes: SCOPES, prompt: 'select_account' });
-            cloud.account = r.account; cloud.msal.setActiveAccount(r.account);
-          }
-        }
-        if (!src) {
-          const enc = 'u!' + btoa(unescape(encodeURIComponent(link))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
-          const item = await graph(`/shares/${enc}/driveItem`);
-          src = { driveId: item.parentReference.driveId, itemId: item.id };
-        }
-        await useSource(src, true);
-        showToast('Đã mở dữ liệu được chia sẻ', '📂');
-      } catch (e) { handleCloudError(e); }
-    }
-
-    /* ---------- Chia sẻ ---------- */
-    function appLink() {
-      const p = new URLSearchParams({ d: cloud.source.driveId, i: cloud.source.itemId });
-      if (!DEFAULT_CLIENT_ID) p.set('cid', getCfg().clientId);
-      return appBaseUrl() + '?' + p.toString();
-    }
-
-    async function openShare() {
-      if (!cloud.source) return;
-      document.getElementById('shareAppLink').value = appLink();
-      document.getElementById('shareEmails').value = '';
-      showModal('shareModal', true);
-      await loadPermissions();
-    }
-
-    async function loadPermissions() {
-      const box = document.getElementById('sharePermList');
-      box.innerHTML = '<p class="text-xs text-slate-400">Đang tải danh sách...</p>';
-      try {
-        const perms = await graph(itemPath() + '/permissions');
-        const rows = (perms.value || []).map(p => {
-          const u = p.grantedToV2?.user || p.grantedTo?.user || p.grantedToV2?.siteUser || {};
-          const ids = (p.grantedToIdentitiesV2 || p.grantedToIdentities || []).map(x => x.user?.email || x.user?.displayName).filter(Boolean);
-          const who = u.email || u.displayName || ids.join(', ') || p.invitation?.email || (p.link ? 'Bất kỳ ai có link (' + (p.link.scope || '') + ')' : '?');
-          const roles = p.roles || [];
-          const isOwner = roles.includes('owner');
-          const roleLabel = isOwner ? 'Chủ sở hữu' : roles.includes('write') ? 'Được sửa' : 'Chỉ xem';
-          return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
-              <div class="min-w-0"><p class="text-sm font-medium text-slate-700 truncate">${escHtml(who)}</p>
-              <p class="text-[11px] text-slate-500">${roleLabel}</p></div>
-              ${isOwner || p.inheritedFrom ? '' : `<button data-perm="${escHtml(p.id)}" class="text-xs font-semibold text-rose-600 hover:underline shrink-0">Gỡ quyền</button>`}
-            </div>`;
-        });
-        box.innerHTML = rows.join('') || '<p class="text-xs text-slate-400">Chưa chia sẻ cho ai.</p>';
-      } catch (e) {
-        box.innerHTML = '<p class="text-xs text-slate-500">Chỉ chủ sở hữu file mới xem được danh sách người được chia sẻ.</p>';
-      }
-    }
-
-    async function sendInvites() {
-      const emails = document.getElementById('shareEmails').value.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
-      if (!emails.length) { showToast('Nhập ít nhất 1 email', '⚠️'); return; }
-      const bad = emails.filter(e => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-      if (bad.length) { showToast('Email không hợp lệ: ' + bad.join(', '), '⚠️'); return; }
-      const role = document.getElementById('shareRole').value;
-      const btn = document.getElementById('btnShareSend');
-      btn.disabled = true; btn.textContent = 'Đang gửi...';
-      try {
-        await graph(itemPath() + '/invite', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            recipients: emails.map(email => ({ email })),
-            requireSignIn: true, sendInvitation: true, roles: [role],
-            message: 'Mời bạn dùng Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị. Mở ứng dụng tại: ' + appLink()
-          })
-        });
-        showToast(`Đã chia sẻ cho ${emails.length} người`, '📨');
-        document.getElementById('shareEmails').value = '';
-        await loadPermissions();
-      } catch (e) {
-        handleCloudError(e);
-      } finally {
-        btn.disabled = false; btn.textContent = 'Gửi lời mời';
-      }
-    }
-
-    async function removePermission(id) {
-      openConfirm('Gỡ quyền truy cập của người này?', async () => {
-        try { await graph(itemPath() + '/permissions/' + encodeURIComponent(id), { method: 'DELETE' }); showToast('Đã gỡ quyền', '🗑️'); }
-        catch (e) { handleCloudError(e); }
-        loadPermissions();
-      });
-    }
-
-    /* ---------- Gắn sự kiện & khởi động ---------- */
-    // Mọi lần lưu của bảng (thêm/sửa/xóa ca, xe) đều đẩy lên OneDrive.
-    const _saveLocal = saveAllData;
-    saveAllData = function () { _saveLocal(); schedulePush(); };
-
-    document.getElementById('btnCloudSignIn').addEventListener('click', signIn);
-    document.getElementById('btnCloudSignOut').addEventListener('click', signOut);
-    document.getElementById('btnCloudSync').addEventListener('click', () => { pullNow().then(() => { if (cloud.status !== 'error') showToast('Đã đồng bộ', '☁️'); }); });
-    document.getElementById('btnCloudShare').addEventListener('click', openShare);
-    document.getElementById('btnCloudMine').addEventListener('click', () => {
-      openConfirm('Chuyển sang file dữ liệu trên OneDrive của chính bạn?', () => openOwnFile().catch(handleCloudError));
+    document.getElementById('footerNote') && (document.getElementById('footerNote').textContent = '');
+    document.querySelector('footer').textContent = 'Trang chỉ xem lịch xe • Dữ liệu sao chép từ bảng gốc và tự cập nhật định kỳ.';
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const csv = buildCsv();
+      if (!csv) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `Bang_Ca_Thiet_Bi_SangChieu_T${pad2(state.month)}_${state.year}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
     });
-    document.getElementById('btnCloudSettings').addEventListener('click', openSettings);
-    document.getElementById('btnSettingsSave').addEventListener('click', saveSettings);
-    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => showModal(b.dataset.close, false)));
-    document.getElementById('btnShareSend').addEventListener('click', sendInvites);
-    document.getElementById('btnCopyAppLink').addEventListener('click', async () => {
-      const v = document.getElementById('shareAppLink');
-      try { await navigator.clipboard.writeText(v.value); } catch (e) { v.select(); document.execCommand('copy'); }
-      showToast('Đã copy link ứng dụng', '🔗');
-    });
-    document.getElementById('sharePermList').addEventListener('click', e => {
-      const b = e.target.closest('[data-perm]');
-      if (b) removePermission(b.dataset.perm);
-    });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.source) pullNow(); });
-    window.addEventListener('online', () => { if (cloud.source) pushNow(); });
-
-    (async function bootCloud() {
-      renderCloudBar();
-      if (IS_AUTH_POPUP) return;
-      const p = new URLSearchParams(location.search);
-      if (p.get('cid')) lsSet(LS_CFG, { ...(lsGet(LS_CFG) || {}), clientId: p.get('cid') });
-      if (location.protocol === 'file:') {
-        document.getElementById('cloudFileInfo').textContent =
-          'Đang mở file trực tiếp từ máy (file://). Cần đưa trang lên một địa chỉ https để đăng nhập OneDrive (xem hướng dẫn).';
-        return;
-      }
-      if (!getCfg().clientId) return;
+    let lastStamp = '';
+    async function loadData() {
       try {
-        await ensureMsal();
-        if (cloud.account) await afterSignIn();
-        else if (p.get('d')) showToast('Đăng nhập OneDrive để mở dữ liệu được chia sẻ', '🔑');
-        renderCloudBar();
-      } catch (e) { handleCloudError(e); }
-    })();
+        const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        if (j.updatedAt === lastStamp) return;
+        lastStamp = j.updatedAt;
+        state.equipments = (j.equipments || []).filter(e => e && ID_OK.test(e.id)).map(clean);
+        state.shifts = {};
+        Object.entries(j.shifts || {}).forEach(([k, v]) => {
+          const [d, id] = k.split('|');
+          if (DATE_OK.test(d || '') && ID_OK.test(id || '')) state.shifts[k] = normalizeShift(clean(v));
+        });
+        renderAll();
+        const t = new Date(j.updatedAt);
+        setStatus('ok', 'Chỉ xem • cập nhật ' + t.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }));
+      } catch (e) {
+        setStatus('err', 'Không tải được dữ liệu, thử lại sau');
+      }
+    }
+    setStatus('busy', 'Đang tải lịch xe...');
+    loadData();
+    setInterval(() => { if (!document.hidden) loadData(); }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
   </script>
 </body>
 </html>

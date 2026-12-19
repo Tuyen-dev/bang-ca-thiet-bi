@@ -1,0 +1,488 @@
+{
+ "updatedAt": "2026-12-19T05:46:50+00:00",
+ "equipments": [
+  {
+   "driver": "NGUYỄN ĐỨC TOẢN",
+   "id": "crane_15t",
+   "name": "Cẩu 15T",
+   "phone": "0937263555",
+   "plate": "72B033.58"
+  },
+  {
+   "driver": "PHẠM VĂN TRUNG",
+   "id": "mobile_45t",
+   "name": "ĐẦU KÉO 45T",
+   "phone": "",
+   "plate": "72H-047.11"
+  },
+  {
+   "driver": "PHẠM TIẾN",
+   "id": "crane_120t",
+   "name": "CẨU KATO 45T",
+   "phone": "0937503002",
+   "plate": "50CD-016.73"
+  }
+ ],
+ "shifts": {
+  "2026-12-18|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "",
+    "requester": "Quý Sup Piping"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "Cẩu ống PRK 2D02",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "",
+    "requester": "Quý Sup Piping"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-18|crane_15t": {
+   "am": {
+    "location": "Laydown",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Anh Nam HSE LSP"
+   },
+   "endTime": "13:30",
+   "isSplit": true,
+   "lunchBreak": true,
+   "note": "Hỗ trợ cẩu hàng anh Nam HSE",
+   "otHours": 0,
+   "pm": {
+    "location": "",
+    "otherLocation": "",
+    "project": "",
+    "requester": ""
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 5,
+   "totalHours": 5
+  },
+  "2026-12-18|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Trịnh Trung Hải-Vật tư"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "Chuyển Spool từ KN lên LSP, Chuyển vào Site, Chuyển contaner và khung rack từ KN -› Kho Hiệp Phát",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Trịnh Trung Hải-Vật tư"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-19|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-19|crane_15t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Đạo"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Đạo"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-19|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-20|crane_120t": {
+   "am": {
+    "location": "Laydown",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Laydown",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-21|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-21|crane_15t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Đạo"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Đạo"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-21|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-22|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-22|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-23|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-23|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-24|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-24|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-25|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-25|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-26|crane_120t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-26|mobile_45t": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Hải - Tùng"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  }
+ }
+}
