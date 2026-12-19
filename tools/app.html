@@ -59,6 +59,25 @@
     .sticky-header th.sticky-col {
       z-index: 40;
     }
+    .filters-toggle { display: none; }
+    /* ---------- Giao diện điện thoại ---------- */
+    @media (max-width: 640px) {
+      .hide-sm { display: none !important; }
+      #headerActions { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem 2px; scrollbar-width: none; }
+      #headerActions::-webkit-scrollbar { display: none; }
+      #headerActions > * { flex: none; }
+      #matrixHeader th.sticky-col, #matrixBody td.sticky-col { min-width: 124px !important; max-width: 124px; padding-left: 8px; padding-right: 6px; }
+      #matrixHeader th.sticky-col { font-size: 10px; }
+      #matrixBody .eq-driver, #matrixBody .eq-phone { display: none; }
+      #matrixBody td.sticky-col .eq-actions { flex-direction: column; }
+      #matrixHeader th:not(.sticky-col) { min-width: 82px !important; }
+      .matrix-box { max-height: 70vh !important; }
+      .filters-toggle { display: inline-flex; }
+      #filtersGrid:not(.open) { display: none; }
+      #shiftModal, #equipmentModal { padding: 0 !important; align-items: stretch !important; }
+      #shiftModal > div, #equipmentModal > div { max-width: none !important; max-height: 100vh !important; height: 100%; border-radius: 0 !important; overflow-y: auto; }
+      #toast { left: 12px; right: 12px; bottom: 12px; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -76,13 +95,13 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
             Bảng Đăng Ký & Kiểm Soát Ca Làm Việc Thiết Bị
           </h1>
-          <p class="text-xs text-slate-300">
+          <p class="text-xs text-slate-300 hide-sm">
             Xe/Biển số/Tài xế • Phân ca Sáng/Chiều & Người yêu cầu • Ca chuẩn 8.0h & OT
           </p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div id="headerActions" class="flex flex-wrap items-center gap-2">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] sm:text-xs font-medium text-slate-100">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span id="syncText">Đang tải dữ liệu...</span>
         </span>
@@ -154,8 +173,9 @@
         </button>
       </div>
 
+      <button id="btnFiltersToggle" type="button" class="filters-toggle items-center gap-1 text-xs font-bold text-navy-700 bg-navy-50 border border-navy-100 rounded-lg px-3 py-2">🔍 Tìm kiếm & bộ lọc ▾</button>
       <!-- Hàng bộ lọc chi tiết -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100">
+      <div id="filtersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100">
         <div>
           <label for="filterSearch" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">
             Tìm (Xe / Biển số / Tài xế / SĐT / Người YC)
@@ -319,7 +339,7 @@
 
     <!-- BẢNG MA TRẬN LỊCH CA LÀM VIỆC THEO THÁNG -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="overflow-x-auto max-h-[65vh]">
+      <div class="overflow-x-auto max-h-[65vh] matrix-box">
         <table class="w-full border-collapse text-sm">
           <thead id="matrixHeader" class="sticky-header bg-navy-700 text-white"></thead>
           <tbody id="matrixBody" class="divide-y divide-slate-200"></tbody>
@@ -1019,6 +1039,8 @@
     /*************************************************************************
      * 4. RENDER GIAO DIỆN
      *************************************************************************/
+    document.getElementById('btnFiltersToggle').addEventListener('click', () => document.getElementById('filtersGrid').classList.toggle('open'));
+
     function initSelectors() {
       const selectMonth = document.getElementById('selectMonth');
       const selectYear = document.getElementById('selectYear');
@@ -1134,10 +1156,10 @@
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5">
                   ${eq.plate ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono font-bold text-[10px]">${eq.plate}</span>` : ''}
-                  ${eq.driver ? `<span class="text-[11px] font-medium text-slate-700 truncate">${eq.driver}</span>` : ''}
+                  ${eq.driver ? `<span class="eq-driver text-[11px] font-medium text-slate-700 truncate">${eq.driver}</span>` : ''}
                 </div>
                 ${eq.phone ? `
-                  <div class="mt-0.5">
+                  <div class="eq-phone mt-0.5">
                     <a href="tel:${telHref}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 hover:text-sky-800 hover:underline">
                       <span>📞</span><span>${eq.phone}</span>
                     </a>
@@ -1145,7 +1167,7 @@
                 ` : ''}
               </div>
 
-              <div class="flex items-center gap-1 shrink-0 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+              <div class="eq-actions flex items-center gap-1 shrink-0 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                 <button type="button" data-edit-eq="${eq.id}" title="Sửa thông tin xe"
                   class="btn-edit-eq w-6 h-6 rounded-md bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center text-xs transition">
                   ✎
@@ -1988,6 +2010,7 @@
       Object.entries(sync.server.sh).forEach(([k, v]) => { state.shifts[k] = v; });
       if (!anyFormOpen()) renderAll();
       else sync.pendingRender = true;
+      if (!sync.scrolled && state.equipments.length) { sync.scrolled = true; requestAnimationFrame(scrollMatrixToToday); }
       if (location.hash === '#xem') document.querySelectorAll('[data-edit-eq],[data-del-eq]').forEach(b => b.classList.add('hidden'));
     }
     function anyFormOpen() {
@@ -2082,6 +2105,24 @@
       try { await navigator.clipboard.writeText(csv); showToast('Không tải file được ở đây: đã copy nội dung CSV, dán vào Excel.', '📋'); }
       catch (err) { showToast('Không xuất được CSV ở chế độ xem này.', '⚠️'); }
     });
+
+    /* ---------- Điện thoại: lịch xe lên đầu, cuộn tới hôm nay ---------- */
+    function moveScheduleToTop() {
+      const main = document.querySelector('main');
+      const matrix = document.getElementById('matrixHeader').closest('section');
+      const legend = matrix.previousElementSibling && matrix.previousElementSibling.tagName === 'SECTION' ? matrix.previousElementSibling : null;
+      main.prepend(matrix);
+      if (legend) matrix.after(legend);
+    }
+    if (matchMedia('(max-width: 767px)').matches) moveScheduleToTop();
+    function scrollMatrixToToday() {
+      const th = [...document.querySelectorAll('#matrixHeader th')].find(t => t.textContent.includes('HÔM NAY'));
+      if (!th) return;
+      const box = th.closest('.overflow-x-auto');
+      const sticky = document.querySelector('#matrixHeader th.sticky-col');
+      box.scrollLeft += th.getBoundingClientRect().left - (sticky ? sticky.getBoundingClientRect().right : box.getBoundingClientRect().left);
+    }
+    { const n = new Date(); state.year = n.getFullYear(); state.month = n.getMonth() + 1; }
 
     (async function bootSync() {
       setSyncStatus('busy', 'Đang tải dữ liệu...');

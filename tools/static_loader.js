@@ -30,7 +30,7 @@
       if (!th) return;
       const box = th.closest('.overflow-x-auto');
       const sticky = document.querySelector('#matrixHeader th.sticky-col');
-      box.scrollLeft = th.offsetLeft - (sticky ? sticky.offsetWidth : 0);
+      box.scrollLeft += th.getBoundingClientRect().left - (sticky ? sticky.getBoundingClientRect().right : box.getBoundingClientRect().left);
       scrolledToToday = true;
     }
     openShiftModal = function () {};
