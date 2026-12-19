@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-19T05:46:50+00:00",
+ "updatedAt": "2026-12-19T10:01:26+00:00",
  "equipments": [
   {
    "driver": "NGUYỄN ĐỨC TOẢN",
@@ -162,7 +162,7 @@
    "stdHours": 8,
    "totalHours": 8
   },
-  "2026-12-20|crane_120t": {
+  "2026-12-20|crane_15t": {
    "am": {
     "location": "Laydown",
     "otherLocation": "",
