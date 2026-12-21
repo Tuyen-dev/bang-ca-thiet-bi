@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-19T10:01:26+00:00",
+ "updatedAt": "2026-12-21T04:05:55+00:00",
  "equipments": [
   {
    "driver": "NGUYỄN ĐỨC TOẢN",
@@ -21,6 +21,13 @@
    "name": "CẨU KATO 45T",
    "phone": "0937503002",
    "plate": "50CD-016.73"
+  },
+  {
+   "driver": "CHẾ ĐÌNH QUANG",
+   "id": "eq_1797825645703",
+   "name": "Trailer (thuê tạm)",
+   "phone": "0934121547",
+   "plate": "50H-451.38"
   }
  ],
  "shifts": {
@@ -216,15 +223,38 @@
     "requester": "Mr Đạo"
    },
    "endTime": "16:30",
-   "isSplit": false,
+   "isSplit": true,
    "lunchBreak": true,
    "note": "",
    "otHours": 0,
    "pm": {
+    "location": "Laydown",
+    "otherLocation": "",
+    "project": "MEIR",
+    "requester": "Mr Đạo"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-21|eq_1797825645703": {
+   "am": {
     "location": "Brownfield",
     "otherLocation": "",
     "project": "AGP",
-    "requester": "Mr Đạo"
+    "requester": "MR - HẢI"
+   },
+   "endTime": "16:30",
+   "isSplit": true,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Laydown",
+    "otherLocation": "",
+    "project": "MEIR",
+    "requester": "MR TÚ"
    },
    "startTime": "07:30",
    "status": "active",
