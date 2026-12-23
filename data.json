@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-21T04:05:55+00:00",
+ "updatedAt": "2026-12-23T04:36:03+00:00",
  "equipments": [
   {
    "driver": "NGUYỄN ĐỨC TOẢN",
@@ -307,6 +307,52 @@
    "stdHours": 8,
    "totalHours": 8
   },
+  "2026-12-22|crane_15t": {
+   "am": {
+    "location": "Other location",
+    "otherLocation": "Laydown vào Site cổng 401- 1 chuyến",
+    "project": "AGP",
+    "requester": "Tuyên"
+   },
+   "endTime": "16:30",
+   "isSplit": true,
+   "lunchBreak": true,
+   "note": "Cẩu hàng",
+   "otHours": 0,
+   "pm": {
+    "location": "Other location",
+    "otherLocation": "Laydown vào Site cổng 401- 1 chuyến",
+    "project": "AGP",
+    "requester": "Tuyên"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-22|eq_1797825645703": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Hải vật tư"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Hải vật tư"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
   "2026-12-22|mobile_45t": {
    "am": {
     "location": "Brownfield",
@@ -347,6 +393,29 @@
     "otherLocation": "",
     "project": "AGP",
     "requester": "Mr Quý"
+   },
+   "startTime": "07:30",
+   "status": "active",
+   "stdHours": 8,
+   "totalHours": 8
+  },
+  "2026-12-23|eq_1797825645703": {
+   "am": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Tùng"
+   },
+   "endTime": "16:30",
+   "isSplit": false,
+   "lunchBreak": true,
+   "note": "",
+   "otHours": 0,
+   "pm": {
+    "location": "Brownfield",
+    "otherLocation": "",
+    "project": "AGP",
+    "requester": "Mr Tùng"
    },
    "startTime": "07:30",
    "status": "active",
